@@ -422,6 +422,7 @@ footer p {
 .clear-icon:hover {
   background: #000;
   color: #fff;
+  border-radius: 0 12px 12px 0;
 }
 
 :host-context([data-theme='dark']) .clear-icon {

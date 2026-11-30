@@ -1,113 +1,5 @@
 [
   {
-    "club_name": "Durham WFC",
-    "club_logo": "https://upload.wikimedia.org/wikipedia/en/2/2f/Durham_WFC_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail_unscaled",
-    "city_country": "Durham, England",
-    "wiki_url": "https://en.wikipedia.org/wiki/Durham_W.F.C."
-  },
-  {
-    "club_name": "Coventry United",
-    "club_logo": "https://upload.wikimedia.org/wikipedia/en/8/87/Coventry_United_F.C._logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail_unscaled",
-    "city_country": "Coventry, England",
-    "wiki_url": "https://en.wikipedia.org/wiki/Coventry_United_F.C."
-  },
-  {
-    "club_name": "Rugby Borough FC",
-    "club_logo": "",
-    "city_country": "Rugby, England",
-    "wiki_url": "https://en.wikipedia.org/wiki/Rugby_Borough_F.C."
-  },
-  {
-    "club_name": "Peamount United W.F.C.",
-    "club_logo": "",
-    "city_country": "Newcastle, Ireland",
-    "wiki_url": "https://en.wikipedia.org/wiki/Peamount_United_F.C."
-  },
-  {
-    "club_name": "Wexford Youths W.F.C.",
-    "club_logo": "",
-    "city_country": "Wexford, Ireland",
-    "wiki_url": ""
-  },
-  {
-    "club_name": "Galway W.F.C.",
-    "club_logo": "",
-    "city_country": "Galway, Ireland",
-    "wiki_url": ""
-  },
-  {
-    "club_name": "WFC Rossiyanka",
-    "club_logo": "",
-    "city_country": "Khimki, Russia",
-    "wiki_url": "https://en.wikipedia.org/wiki/WFC_Rossiyanka"
-  },
-  {
-    "club_name": "Zvezda 2005 Perm",
-    "club_logo": "",
-    "city_country": "Perm, Russia",
-    "wiki_url": "https://en.wikipedia.org/wiki/Zvezda_2005_Perm"
-  },
-  {
-    "club_name": "ALG Spor",
-    "club_logo": "",
-    "city_country": "Gaziantep, Turkey",
-    "wiki_url": "https://en.wikipedia.org/wiki/ALG_Spor"
-  },
-  {
-    "club_name": "Hakkarigücü Spor",
-    "club_logo": "",
-    "city_country": "Hakkari, Turkey",
-    "wiki_url": ""
-  },
-  {
-    "club_name": "Dragonas IDV",
-    "club_logo": "",
-    "city_country": "Quito, Ecuador",
-    "wiki_url": ""
-  },
-  {
-    "club_name": "INAC Kobe Leonessa",
-    "club_logo": "",
-    "city_country": "Kobe, Japan",
-    "wiki_url": "https://en.wikipedia.org/wiki/INAC_Kobe_Leonessa"
-  },
-  {
-    "club_name": "Nippon TV Tokyo Verdy Beleza",
-    "club_logo": "",
-    "city_country": "Tokyo, Japan",
-    "wiki_url": "https://en.wikipedia.org/wiki/Nippon_TV_Tokyo_Verdy_Beleza"
-  },
-  {
-    "club_name": "Nojima Stella Kanagawa Sagamihara",
-    "club_logo": "",
-    "city_country": "Sagamihara, Japan",
-    "wiki_url": ""
-  },
-  {
-    "club_name": "Omiya Ardija Ventus",
-    "club_logo": "",
-    "city_country": "Saitama, Japan",
-    "wiki_url": ""
-  },
-  {
-    "club_name": "Chifure AS Elfen Saitama",
-    "club_logo": "",
-    "city_country": "Saitama, Japan",
-    "wiki_url": ""
-  },
-  {
-    "club_name": "Incheon Hyundai Steel Red Angels",
-    "club_logo": "",
-    "city_country": "Incheon, South Korea",
-    "wiki_url": "https://en.wikipedia.org/wiki/Incheon_Hyundai_Steel_Red_Angels"
-  },
-  {
-    "club_name": "Hwacheon KSPO",
-    "club_logo": "",
-    "city_country": "Hwacheon, South Korea",
-    "wiki_url": ""
-  },
-  {
     "club_name": "Edo Queens",
     "club_logo": "",
     "city_country": "Benin City, Nigeria",
@@ -1944,22 +1836,10 @@
     "wiki_url": ""
   },
   {
-    "club_name": "Deportivo Mongomo",
-    "club_logo": "",
-    "city_country": "Mongomo, Equatorial Guinea",
-    "wiki_url": ""
-  },
-  {
-    "club_name": "Cano Sport Academy",
-    "club_logo": "",
+    "club_name": "Leones Vegetarianos FC",
+    "club_logo": "https://upload.wikimedia.org/wikipedia/en/d/d2/Vegetarianos_FC_%28logo%29.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail_unscaled",
     "city_country": "Malabo, Equatorial Guinea",
-    "wiki_url": ""
-  },
-  {
-    "club_name": "Leones Vegetarianos",
-    "club_logo": "",
-    "city_country": "Malabo, Equatorial Guinea",
-    "wiki_url": ""
+    "wiki_url": "https://en.wikipedia.org/wiki/Leones_Vegetarianos_FC"
   },
   {
     "club_name": "DFC 8",
@@ -2053,21 +1933,9 @@
   },
   {
     "club_name": "Verdes FC",
-    "club_logo": "",
-    "city_country": "Belize City, Belize",
-    "wiki_url": ""
-  },
-  {
-    "club_name": "Belmopan Bandits",
-    "club_logo": "",
-    "city_country": "Belmopan, Belize",
-    "wiki_url": ""
-  },
-  {
-    "club_name": "FC Belize",
-    "club_logo": "",
-    "city_country": "Belize City, Belize",
-    "wiki_url": ""
+    "club_logo": "https://upload.wikimedia.org/wikipedia/en/9/96/Verdes_FC_Logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail_unscaled",
+    "city_country": "Benque Viejo, Belize",
+    "wiki_url": "https://en.wikipedia.org/wiki/Verdes_FC"
   },
   {
     "club_name": "Bears FC",

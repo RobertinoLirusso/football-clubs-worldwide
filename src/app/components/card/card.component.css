@@ -861,6 +861,7 @@ footer p {
 .clear-icon:hover {
   background: var(--c-clear-hover-bg);
   color: var(--c-clear-hover-fg);
+  border-radius: 0 12px 12px 0;
 }
 
 .random-btn {
