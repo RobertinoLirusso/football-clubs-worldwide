@@ -1,5 +1,26 @@
-import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Inject,
+  Input,
+  OnChanges,
+  Output,
+  PLATFORM_ID,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
+import {
+  WALLPAPER_STYLE_OPTIONS,
+  WallpaperFormat,
+  WallpaperStyleId,
+  WallpaperStyleOption,
+  cleanClubNameForWallpaper,
+} from './club-wallpaper.layout';
 import { ClubWallpaperService } from './club-wallpaper.service';
 
 @Component({
@@ -8,37 +29,112 @@ import { ClubWallpaperService } from './club-wallpaper.service';
   imports: [CommonModule],
   templateUrl: './club-wallpaper.component.html',
   styleUrls: ['./club-wallpaper.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(window:keydown.escape)': 'onEscapePress()',
+  },
 })
-export class ClubWallpaperComponent {
+export class ClubWallpaperComponent implements OnChanges, AfterViewInit {
   @Input() isOpen = false;
   @Input() club: any = null;
   @Output() closed = new EventEmitter<void>();
 
-  wallpaperStyles: { value: string; label: string; icon: string; description: string }[] = [
-    { value: 'aurora', label: 'Aurora', icon: '🌌', description: 'Flowing northern-light ribbons in the crest colors.' },
-    { value: 'neon', label: 'Neon Horizon', icon: '🌅', description: 'Retro-futuristic sun over a glowing perspective grid.' },
-    { value: 'glass', label: 'Glass', icon: '🔮', description: 'Frosted glass panes floating over luminous orbs.' },
-    { value: 'silk', label: 'Silk Waves', icon: '🧵', description: 'Layered satin waves with soft specular edges.' },
-    { value: 'flow', label: 'Flow Field', icon: '🌀', description: 'Generative light trails drawn by a flow field.' },
-    { value: 'nightmatch', label: 'Night Match', icon: '🏟️', description: 'Floodlight beams, haze and stadium bokeh.' },
-    { value: 'editorial', label: 'Editorial', icon: '🔤', description: 'Oversized outline typography, magazine style.' },
-    { value: 'prism', label: 'Prism', icon: '💎', description: 'Faceted low-poly glass in a smooth gradient.' },
-    { value: 'obsidian', label: 'Obsidian', icon: '🖤', description: 'Polished black marble with glowing veins in the crest color.' },
-  ];
+  @ViewChild('previewCanvas') previewCanvasRef?: ElementRef<HTMLCanvasElement>;
 
-  selectedWallpaperStyle = 'aurora';
-  selectedWallpaperFormat: 'mobile' | 'desktop' = 'mobile';
+  readonly wallpaperStyles: WallpaperStyleOption[] = WALLPAPER_STYLE_OPTIONS;
+  readonly isBrowser: boolean;
+
+  selectedWallpaperStyle: WallpaperStyleId = 'matchday';
+  selectedWallpaperFormat: WallpaperFormat = 'mobile';
   isGeneratingWallpaper = false;
+  isRenderingPreview = false;
 
-  get selectedWallpaperInfo() {
-    return this.wallpaperStyles.find(style => style.value === this.selectedWallpaperStyle);
+  private renderSequence = 0;
+  private viewReady = false;
+
+  constructor(
+    private wallpaperService: ClubWallpaperService,
+    private cdr: ChangeDetectorRef,
+    @Inject(PLATFORM_ID) platformId: object
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
   }
 
-  constructor(private wallpaperService: ClubWallpaperService) {}
+  get selectedWallpaperInfo(): WallpaperStyleOption | undefined {
+    return this.wallpaperStyles.find((style) => style.value === this.selectedWallpaperStyle);
+  }
+
+  get displayClubName(): string {
+    return cleanClubNameForWallpaper(this.club?.club_name || 'Club Wallpaper');
+  }
+
+  ngAfterViewInit(): void {
+    this.viewReady = true;
+    if (this.isOpen && this.club && this.isBrowser) {
+      this.schedulePreviewRender();
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if ((changes['isOpen'] || changes['club']) && this.isOpen && this.club && this.isBrowser && this.viewReady) {
+      this.schedulePreviewRender();
+    }
+  }
+
+  onEscapePress(): void {
+    if (this.isOpen) {
+      this.closed.emit();
+    }
+  }
+
+  selectFormat(format: WallpaperFormat): void {
+    if (this.selectedWallpaperFormat === format) return;
+    this.selectedWallpaperFormat = format;
+    this.schedulePreviewRender();
+  }
+
+  selectStyle(style: WallpaperStyleId): void {
+    if (this.selectedWallpaperStyle === style) return;
+    this.selectedWallpaperStyle = style;
+    this.schedulePreviewRender();
+  }
+
+  private schedulePreviewRender(): void {
+    if (!this.isBrowser || !this.isOpen || !this.club) return;
+    setTimeout(() => {
+      void this.renderLivePreview();
+    }, 0);
+  }
+
+  private async renderLivePreview(): Promise<void> {
+    const canvas = this.previewCanvasRef?.nativeElement;
+    if (!canvas || !this.club || !this.isOpen) return;
+
+    const seq = ++this.renderSequence;
+    this.isRenderingPreview = true;
+    this.cdr.markForCheck();
+
+    try {
+      await this.wallpaperService.renderWallpaperCanvas(
+        this.club,
+        this.selectedWallpaperStyle,
+        this.selectedWallpaperFormat,
+        canvas
+      );
+    } catch {
+      // Keep canvas fallback quiet
+    } finally {
+      if (seq === this.renderSequence) {
+        this.isRenderingPreview = false;
+        this.cdr.markForCheck();
+      }
+    }
+  }
 
   async downloadClubWallpaper(club: any): Promise<void> {
-    if (!club || this.isGeneratingWallpaper) return;
+    if (!club || this.isGeneratingWallpaper || !this.isBrowser) return;
     this.isGeneratingWallpaper = true;
+    this.cdr.markForCheck();
 
     try {
       const { dataUrl, filename } = await this.wallpaperService.generateWallpaper(
@@ -52,9 +148,10 @@ export class ClubWallpaperComponent {
       link.click();
       this.closed.emit();
     } catch (error) {
-      console.error('Error generando el wallpaper:', error);
+      console.error('Error generating wallpaper:', error);
     } finally {
       this.isGeneratingWallpaper = false;
+      this.cdr.markForCheck();
     }
   }
 }

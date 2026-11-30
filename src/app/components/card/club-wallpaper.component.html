@@ -1,52 +1,98 @@
-<div *ngIf="isOpen" class="tw-modal z-[1100]">
-  <div class="tw-modal-content max-w-[420px] motion-safe:animate-scale-in">
-    <header class="tw-container text-center">
-      <button type="button" (click)="closed.emit()" class="tw-button absolute right-0 top-0 bg-black text-white title-game" aria-label="Close">
-        <i class="fa fa-times"></i>
-      </button>
-      <h5>Choose a wallpaper style</h5>
-    </header>
+@if (isOpen) {
+  <div class="tw-modal wallpaper-backdrop z-[1100]"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="wallpaper-modal-title"
+       (click)="closed.emit()">
+    <div class="tw-modal-content wallpaper-modal motion-safe:animate-scale-in"
+         (click)="$event.stopPropagation()">
 
-    <div class="tw-container text-center p-4">
-      <div class="wallpaper-formats" role="group" aria-label="Wallpaper format">
+      <header class="wallpaper-modal-header">
+        <div class="wallpaper-modal-heading">
+          <h5 id="wallpaper-modal-title">Club Wallpaper Studio</h5>
+          <p class="wallpaper-modal-subtitle">{{ displayClubName }}</p>
+        </div>
+
         <button type="button"
-                [class.active]="selectedWallpaperFormat === 'mobile'"
-                [attr.aria-pressed]="selectedWallpaperFormat === 'mobile'"
-                (click)="selectedWallpaperFormat = 'mobile'">
-          Mobile
+                class="wallpaper-close-btn"
+                aria-label="Close wallpaper studio"
+                (click)="closed.emit()">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
-        <button type="button"
-                [class.active]="selectedWallpaperFormat === 'desktop'"
-                [attr.aria-pressed]="selectedWallpaperFormat === 'desktop'"
-                (click)="selectedWallpaperFormat = 'desktop'">
-          Desktop
-        </button>
+      </header>
+
+      <div class="wallpaper-modal-body">
+        <!-- Live Preview Column -->
+        <div class="wallpaper-preview-col">
+          <div class="wallpaper-preview-frame"
+               [class.is-desktop]="selectedWallpaperFormat === 'desktop'">
+            <canvas #previewCanvas
+                    class="wallpaper-preview-canvas"
+                    [attr.aria-label]="'Live preview of ' + displayClubName + ' wallpaper'"></canvas>
+            @if (isRenderingPreview) {
+              <div class="wallpaper-preview-loading" aria-hidden="true">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+              </div>
+            }
+          </div>
+          <span class="wallpaper-preview-meta">
+            {{ selectedWallpaperFormat === 'desktop' ? '1920 × 1080 Desktop' : '1080 × 1920 Mobile' }}
+          </span>
+        </div>
+
+        <!-- Controls Column -->
+        <div class="wallpaper-controls-col">
+          <div class="wallpaper-formats" role="group" aria-label="Wallpaper format">
+            <button type="button"
+                    [class.active]="selectedWallpaperFormat === 'mobile'"
+                    [attr.aria-pressed]="selectedWallpaperFormat === 'mobile'"
+                    (click)="selectFormat('mobile')">
+              <i class="fa-solid fa-mobile-screen" aria-hidden="true"></i>
+              <span>Mobile</span>
+            </button>
+            <button type="button"
+                    [class.active]="selectedWallpaperFormat === 'desktop'"
+                    [attr.aria-pressed]="selectedWallpaperFormat === 'desktop'"
+                    (click)="selectFormat('desktop')">
+              <i class="fa-solid fa-desktop" aria-hidden="true"></i>
+              <span>Desktop</span>
+            </button>
+          </div>
+
+          <div class="wallpaper-styles" role="group" aria-label="Club wallpaper styles">
+            @for (style of wallpaperStyles; track style.value) {
+              <button type="button"
+                      class="wallpaper-style-btn"
+                      [class.active]="selectedWallpaperStyle === style.value"
+                      [attr.aria-pressed]="selectedWallpaperStyle === style.value"
+                      [title]="style.description"
+                      (click)="selectStyle(style.value)">
+                <span class="wallpaper-style-icon">
+                  <i [class]="style.iconClass" aria-hidden="true"></i>
+                </span>
+                <span class="wallpaper-style-label">{{ style.label }}</span>
+              </button>
+            }
+          </div>
+
+          <div class="wallpaper-style-desc">
+            <strong>{{ selectedWallpaperInfo?.label }}</strong>
+            <span>{{ selectedWallpaperInfo?.description }}</span>
+          </div>
+
+          <button type="button"
+                  class="wallpaper-download-btn"
+                  [disabled]="isGeneratingWallpaper"
+                  (click)="downloadClubWallpaper(club)">
+            <i class="fa-solid"
+               [class.fa-spinner]="isGeneratingWallpaper"
+               [class.fa-spin]="isGeneratingWallpaper"
+               [class.fa-download]="!isGeneratingWallpaper"
+               aria-hidden="true"></i>
+            <span>{{ isGeneratingWallpaper ? 'Generating PNG…' : 'Download Wallpaper' }}</span>
+          </button>
+        </div>
       </div>
-
-      <div class="wallpaper-styles">
-        <button *ngFor="let style of wallpaperStyles"
-                type="button"
-                class="wallpaper-style-btn"
-                [class.active]="selectedWallpaperStyle === style.value"
-                [attr.aria-pressed]="selectedWallpaperStyle === style.value"
-                [title]="style.description"
-                (click)="selectedWallpaperStyle = style.value">
-          <span class="wallpaper-style-icon">{{ style.icon }}</span>
-          <span class="wallpaper-style-label">{{ style.label }}</span>
-        </button>
-      </div>
-
-      <p class="wallpaper-style-desc">
-        <strong>{{ selectedWallpaperInfo?.label }}</strong>
-        <span>{{ selectedWallpaperInfo?.description }}</span>
-      </p>
-
-      <button (click)="downloadClubWallpaper(club)"
-              class="tw-button bg-black text-white mt-4 title-game"
-              [disabled]="isGeneratingWallpaper">
-        <i class="fa" [ngClass]="isGeneratingWallpaper ? 'fa-spinner fa-spin' : 'fa-download'"></i>
-        {{ isGeneratingWallpaper ? 'Generating...' : 'Download' }}
-      </button>
     </div>
   </div>
-</div>
+}

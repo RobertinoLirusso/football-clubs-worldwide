@@ -2,6 +2,13 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ClubService } from '../../services/club.service';
 import { SeoService } from '../../services/seo.service';
 import { COUNTRY_FLAG_MAP } from '../../utils/country-flags';
+import {
+  buildRoundSummary,
+  clampElapsedMs,
+  formatSeconds,
+  type QuestionAttemptLog,
+  type RoundSummaryStats,
+} from '../../utils/quiz-summary';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -44,11 +51,15 @@ export class GuessCountryComponent implements OnInit, OnDestroy {
   timeLeft = TIMER_SECONDS;
   timerProgress = 100;
   private timerInterval: any = null;
+  private advanceTimeout: ReturnType<typeof setTimeout> | null = null;
+  private questionStartedAt = 0;
 
   // ── Group phase (3 questions)
   groupQuestions: Question[] = [];
   groupIndex = 0;
   groupResults: GroupResult[] = [];
+  attemptLogs: QuestionAttemptLog[] = [];
+  roundSummary: RoundSummaryStats = buildRoundSummary([]);
 
   // ── Playoff phase (2 questions, need ≥1)
   playoffQuestions: Question[] = [];
@@ -86,6 +97,7 @@ export class GuessCountryComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.clearTimer();
+    this.clearAdvanceTimeout();
   }
 
   // ─── Public getters ───────────────────────────────────────────────────────
@@ -118,8 +130,11 @@ export class GuessCountryComponent implements OnInit, OnDestroy {
   // ─── Game flow ────────────────────────────────────────────────────────────
 
   startGame(): void {
+    this.clearAdvanceTimeout();
     this.usedClubIds.clear();
     this.groupResults = [];
+    this.attemptLogs = [];
+    this.roundSummary = buildRoundSummary([]);
     this.groupIndex = 0;
     this.knockoutRoundIndex = 0;
 
@@ -134,6 +149,7 @@ export class GuessCountryComponent implements OnInit, OnDestroy {
     this.answered = false;
     this.timeLeft = TIMER_SECONDS;
     this.timerProgress = 100;
+    this.questionStartedAt = Date.now();
     this.startTimer();
   }
 
@@ -142,7 +158,7 @@ export class GuessCountryComponent implements OnInit, OnDestroy {
     this.clearTimer();
     this.selectedCode = code;
     this.answered = true;
-    this.processAnswer(code === this.question!.correctCode);
+    this.processAnswer(code === this.question!.correctCode, false);
   }
 
   private onTimeout(): void {
@@ -150,10 +166,32 @@ export class GuessCountryComponent implements OnInit, OnDestroy {
     this.clearTimer();
     this.selectedCode = null;
     this.answered = true;
-    this.processAnswer(false);
+    this.processAnswer(false, true);
   }
 
-  private processAnswer(correct: boolean): void {
+  private processAnswer(correct: boolean, timedOut: boolean): void {
+    const stageLabel =
+      this.phase === 'group'
+        ? 'Group Stage'
+        : this.phase === 'playoff'
+          ? 'Playoff'
+          : this.currentKnockoutRound;
+    const elapsedMs = clampElapsedMs(
+      timedOut ? TIMER_SECONDS * 1000 : Date.now() - this.questionStartedAt,
+      TIMER_SECONDS * 1000
+    );
+
+    this.attemptLogs.push({
+      questionNumber: this.attemptLogs.length + 1,
+      name: `${this.question!.club.club_name} (${this.question!.correctCountry})`,
+      kind: 'club',
+      correct,
+      timedOut,
+      elapsedMs,
+      stageLabel,
+    });
+    this.roundSummary = buildRoundSummary(this.attemptLogs);
+
     if (this.phase === 'group') {
       this.groupResults.push({
         correct,
@@ -161,18 +199,17 @@ export class GuessCountryComponent implements OnInit, OnDestroy {
         correctCountry: this.question!.correctCountry,
       });
 
-      // Auto-advance after 1.4s
-      setTimeout(() => this.advanceGroup(), 1400);
+      this.scheduleAdvance(() => this.advanceGroup());
 
     } else if (this.phase === 'playoff') {
       if (correct) this.playoffCorrect++;
-      setTimeout(() => this.advancePlayoff(), 1400);
+      this.scheduleAdvance(() => this.advancePlayoff());
 
     } else if (this.phase === 'knockout') {
       if (correct) {
-        setTimeout(() => this.advanceKnockout(), 1400);
+        this.scheduleAdvance(() => this.advanceKnockout());
       } else {
-        setTimeout(() => { this.phase = 'eliminated'; }, 1400);
+        this.scheduleAdvance(() => { this.phase = 'eliminated'; });
       }
     }
   }
@@ -310,6 +347,26 @@ export class GuessCountryComponent implements OnInit, OnDestroy {
       clearInterval(this.timerInterval);
       this.timerInterval = null;
     }
+  }
+
+  private scheduleAdvance(fn: () => void): void {
+    this.clearAdvanceTimeout();
+    this.advanceTimeout = setTimeout(() => {
+      this.advanceTimeout = null;
+      fn();
+    }, 1400);
+  }
+
+  private clearAdvanceTimeout(): void {
+    if (this.advanceTimeout !== null) {
+      clearTimeout(this.advanceTimeout);
+      this.advanceTimeout = null;
+    }
+  }
+
+  formatQuestionTime(ms: number | null): string {
+    if (ms === null) return '—';
+    return formatSeconds(ms);
   }
 
   // ─── Helpers ──────────────────────────────────────────────────────────────

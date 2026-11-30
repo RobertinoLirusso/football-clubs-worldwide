@@ -235,31 +235,73 @@
     margin-bottom: 10px;
   }
   
-  /* ─── Group recap ────────────────────── */
-  
+  /* ─── Group / Round Summary ────────────────────── */
+
+  .gc-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 16px 0 4px;
+  }
+
+  .gc-summary-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 8px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  .gc-summary-label {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--game-muted);
+  }
+
+  .gc-summary-val {
+    font-size: 1.15rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--game-text);
+  }
+
   .gc-group-recap {
     margin: 16px 0 0;
   }
-  
+
   .gc-recap-title {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     margin-bottom: 10px;
   }
-  
+
   .gc-recap-row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     padding: 8px 12px;
     background: var(--surface-2);
     border-radius: 8px;
     border: 1px solid var(--border);
     margin-bottom: 6px;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
   }
-  
+
+  .gc-recap-stage {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--game-muted);
+    flex-shrink: 0;
+  }
+
   .gc-recap-logo {
     width: 28px;
     height: 28px;
@@ -269,11 +311,29 @@
     padding: 2px;
     flex-shrink: 0;
   }
-  
+
   .gc-recap-name {
     flex: 1;
     text-align: left;
     font-weight: 500;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .gc-recap-time {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--game-text);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  @media (max-width: 480px) {
+    .gc-summary-grid {
+      grid-template-columns: 1fr;
+    }
   }
   
   /* ─── Accent color ───────────────────── */

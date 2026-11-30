@@ -303,62 +303,102 @@
           }
         }
 
-        <!-- ══════ GAME OVER SCORECARD ══════ -->
+        <!-- ══════ END OF ROUND SUMMARY ══════ -->
         @case ('gameover') {
-          <div class="gc-gameover">
-          @if (isNewRecord) {
-            <div class="gc-record-pill">
-              <i class="fa fa-trophy" aria-hidden="true"></i> New Personal Record!
+          <div class="gc-gameover" data-testid="round-summary">
+            @if (isNewRecord) {
+              <div class="gc-record-pill">
+                <i class="fa fa-trophy" aria-hidden="true"></i> New Personal Record!
+              </div>
+            }
+
+            <h2 class="game-title">Round Summary</h2>
+            <p class="gc-rank-title">{{ playerRank }} · {{ score | number }} pts</p>
+
+            <div class="gc-scorecard-grid">
+              <div class="gc-score-tile is-primary">
+                <span class="gc-stat-kicker">SUCCESS RATE</span>
+                <strong class="gc-score-val">{{ roundSummary.successRatePercent }}%</strong>
+                <span class="gc-tile-sub">Best streak {{ bestRunStreak }}</span>
+              </div>
+
+              <div class="gc-score-tile">
+                <span class="gc-stat-kicker">GUESSED / ATTEMPTS</span>
+                <strong class="gc-score-val">{{ roundSummary.correctCount }} / {{ roundSummary.totalAttempts }}</strong>
+                <span class="gc-tile-sub">
+                  @if (roundSummary.clubsAttempted > 0 && roundSummary.countriesAttempted > 0) {
+                    {{ roundSummary.clubsCorrect }}/{{ roundSummary.clubsAttempted }} clubs · {{ roundSummary.countriesCorrect }}/{{ roundSummary.countriesAttempted }} nations
+                  } @else if (roundSummary.countriesAttempted > 0) {
+                    {{ roundSummary.countriesCorrect }} / {{ roundSummary.countriesAttempted }} national teams
+                  } @else {
+                    {{ roundSummary.clubsCorrect }} / {{ roundSummary.clubsAttempted }} clubs
+                  }
+                </span>
+              </div>
+
+              <div class="gc-score-tile">
+                <span class="gc-stat-kicker">AVG TIME / QUESTION</span>
+                <strong class="gc-score-val">{{ roundSummary.averageTimeSeconds.toFixed(1) }}s</strong>
+                <span class="gc-tile-sub">
+                  @if (roundSummary.fastestCorrectMs !== null) {
+                    Fastest {{ formatQuestionTime(roundSummary.fastestCorrectMs) }}
+                  } @else {
+                    Total {{ formatQuestionTime(roundSummary.totalTimeMs) }}
+                  }
+                </span>
+              </div>
+
+              <div class="gc-score-tile">
+                <span class="gc-stat-kicker">FINAL SCORE</span>
+                <strong class="gc-score-val">{{ score | number }}</strong>
+                <span class="gc-tile-sub">Best {{ currentModeRecord.bestScore | number }} pts</span>
+              </div>
             </div>
-          }
 
-          <h2 class="game-title">Full Time</h2>
-          <p class="gc-rank-title">{{ playerRank }}</p>
+            @if (roundSummary.attempts.length > 0) {
+              <div class="gc-question-breakdown" aria-label="Time taken per question">
+                <div class="gc-breakdown-head">
+                  <span class="gc-stat-kicker">TIME PER QUESTION</span>
+                  <span class="gc-breakdown-total">{{ roundSummary.totalAttempts }} questions</span>
+                </div>
 
-          <div class="gc-scorecard-grid">
-            <div class="gc-score-tile is-primary">
-              <span class="gc-stat-kicker">FINAL SCORE</span>
-              <strong class="gc-score-val">{{ score | number }}</strong>
+                <ul class="gc-question-list">
+                  @for (item of roundSummary.attempts; track item.questionNumber) {
+                    <li class="gc-question-row" [class.is-correct]="item.correct" [class.is-wrong]="!item.correct">
+                      <span class="gc-q-num">#{{ item.questionNumber }}</span>
+                      <span class="gc-q-status" [attr.aria-label]="item.correct ? 'Correct' : (item.timedOut ? 'Timed out' : 'Wrong')">
+                        <i class="fa" [ngClass]="item.correct ? 'fa-check' : (item.timedOut ? 'fa-clock' : 'fa-times')" aria-hidden="true"></i>
+                      </span>
+                      <span class="gc-q-name">{{ item.name }}</span>
+                      <span class="gc-q-kind">{{ item.kind === 'country' ? 'Nation' : 'Club' }}</span>
+                      <span class="gc-q-time">{{ formatQuestionTime(item.elapsedMs) }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+
+            <div class="gc-gameover-actions">
+              <button type="button"
+                      class="game-button-primary"
+                      data-start="true"
+                      (click)="startGame()">
+                <i class="fa fa-rotate-right" aria-hidden="true"></i> Play Again
+              </button>
+
+              <button type="button"
+                      class="game-button-secondary"
+                      (click)="backToTitle()">
+                <i class="fa fa-sliders" aria-hidden="true"></i> Change Mode
+              </button>
+
+              <button type="button"
+                      class="game-button-secondary"
+                      (click)="copyScoreSummary()">
+                <i class="fa" [ngClass]="copiedShare ? 'fa-check' : 'fa-copy'" aria-hidden="true"></i>
+                {{ copiedShare ? 'Copied!' : 'Copy Score' }}
+              </button>
             </div>
-            <div class="gc-score-tile">
-              <span class="gc-stat-kicker">BEST STREAK</span>
-              <strong class="gc-score-val">{{ bestRunStreak }}</strong>
-            </div>
-            <div class="gc-score-tile">
-              <span class="gc-stat-kicker">ACCURACY</span>
-              <strong class="gc-score-val">{{ accuracyPercent }}%</strong>
-            </div>
-            <div class="gc-score-tile">
-              <span class="gc-stat-kicker">CLUBS / COUNTRIES</span>
-              <strong class="gc-score-val">{{ clubsGuessed }} / {{ countriesGuessed }}</strong>
-            </div>
-          </div>
-
-          <p class="gc-mode-best-note">
-            Mode Best: <strong>{{ currentModeRecord.bestScore | number }} pts</strong> · Streak {{ currentModeRecord.bestStreak }}
-          </p>
-
-          <div class="gc-gameover-actions">
-            <button type="button"
-                    class="game-button-primary"
-                    data-start="true"
-                    (click)="startGame()">
-              <i class="fa fa-rotate-right" aria-hidden="true"></i> Play Again
-            </button>
-
-            <button type="button"
-                    class="game-button-secondary"
-                    (click)="backToTitle()">
-              <i class="fa fa-sliders" aria-hidden="true"></i> Change Mode
-            </button>
-
-            <button type="button"
-                    class="game-button-secondary"
-                    (click)="copyScoreSummary()">
-              <i class="fa" [ngClass]="copiedShare ? 'fa-check' : 'fa-copy'" aria-hidden="true"></i>
-              {{ copiedShare ? 'Copied!' : 'Copy Score' }}
-            </button>
-          </div>
           </div>
         }
       }

@@ -94,25 +94,39 @@
   
       </div>
   
-      <!-- ══════ GROUP SUMMARY (shown briefly before advancing — handled in ts, no extra screen needed) ══════ -->
-  
       <!-- ══════ ELIMINATED ══════ -->
       <div *ngIf="phase === 'eliminated'" class="gc-center">
-        <div class="gc-card game-panel gc-result-card lost">
+        <div class="gc-card game-panel gc-result-card lost" data-testid="country-round-summary">
           <div class="gc-result-icon">💀</div>
           <h2 class="game-title text-center">Eliminated!</h2>
-  
-          <div *ngIf="groupResults.length > 0" class="gc-group-recap">
-            <p class="text-silver-300 text-center gc-recap-title">Group stage results:</p>
-            <div *ngFor="let r of groupResults" class="gc-recap-row">
-              <img [src]="r.club.club_logo" [alt]="r.club.club_name" class="gc-recap-logo" />
-              <span class="gc-recap-name text-white">{{ r.club.club_name }}</span>
-              <span [class]="r.correct ? 'text-green-500' : 'text-red-500'">
-                {{ r.correct ? '✔' : '✘' }} {{ r.correctCountry }}
-              </span>
+
+          <div class="gc-summary-grid">
+            <div class="gc-summary-tile">
+              <span class="gc-summary-label">Success Rate</span>
+              <strong class="gc-summary-val">{{ roundSummary.successRatePercent }}%</strong>
+            </div>
+            <div class="gc-summary-tile">
+              <span class="gc-summary-label">Guessed / Attempts</span>
+              <strong class="gc-summary-val">{{ roundSummary.correctCount }} / {{ roundSummary.totalAttempts }}</strong>
+            </div>
+            <div class="gc-summary-tile">
+              <span class="gc-summary-label">Avg Time / Question</span>
+              <strong class="gc-summary-val">{{ roundSummary.averageTimeSeconds.toFixed(1) }}s</strong>
             </div>
           </div>
-  
+
+          <div *ngIf="roundSummary.attempts.length > 0" class="gc-group-recap">
+            <p class="text-silver-300 text-center gc-recap-title">Time taken per question:</p>
+            <div *ngFor="let r of roundSummary.attempts" class="gc-recap-row">
+              <span class="gc-recap-stage">{{ r.stageLabel || 'Round' }}</span>
+              <span class="gc-recap-name text-white">{{ r.name }}</span>
+              <span [class]="r.correct ? 'text-green-500' : 'text-red-500'">
+                {{ r.correct ? '✔' : '✘' }}
+              </span>
+              <span class="gc-recap-time">{{ formatQuestionTime(r.elapsedMs) }}</span>
+            </div>
+          </div>
+
           <div class="text-center mt-4">
             <button class="game-button-primary" (click)="playAgain()">
               🔄 Try Again
@@ -120,16 +134,44 @@
           </div>
         </div>
       </div>
-  
+
       <!-- ══════ CHAMPION ══════ -->
       <div *ngIf="phase === 'champion'" class="gc-center">
-        <div class="gc-card game-panel gc-result-card won">
+        <div class="gc-card game-panel gc-result-card won" data-testid="country-round-summary">
           <div class="gc-result-icon">🏆</div>
           <h2 class="game-title text-center">Champion!</h2>
           <p class="text-silver-300 text-center">
             You survived the Group Stage, made it through the Knockouts<br>
             and won the <strong class="accent">Final</strong>. Congratulations!
           </p>
+
+          <div class="gc-summary-grid">
+            <div class="gc-summary-tile">
+              <span class="gc-summary-label">Success Rate</span>
+              <strong class="gc-summary-val">{{ roundSummary.successRatePercent }}%</strong>
+            </div>
+            <div class="gc-summary-tile">
+              <span class="gc-summary-label">Guessed / Attempts</span>
+              <strong class="gc-summary-val">{{ roundSummary.correctCount }} / {{ roundSummary.totalAttempts }}</strong>
+            </div>
+            <div class="gc-summary-tile">
+              <span class="gc-summary-label">Avg Time / Question</span>
+              <strong class="gc-summary-val">{{ roundSummary.averageTimeSeconds.toFixed(1) }}s</strong>
+            </div>
+          </div>
+
+          <div *ngIf="roundSummary.attempts.length > 0" class="gc-group-recap">
+            <p class="text-silver-300 text-center gc-recap-title">Time taken per question:</p>
+            <div *ngFor="let r of roundSummary.attempts" class="gc-recap-row">
+              <span class="gc-recap-stage">{{ r.stageLabel || 'Round' }}</span>
+              <span class="gc-recap-name text-white">{{ r.name }}</span>
+              <span [class]="r.correct ? 'text-green-500' : 'text-red-500'">
+                {{ r.correct ? '✔' : '✘' }}
+              </span>
+              <span class="gc-recap-time">{{ formatQuestionTime(r.elapsedMs) }}</span>
+            </div>
+          </div>
+
           <div class="text-center mt-4">
             <button class="game-button-primary" (click)="playAgain()">
               🔄 Play Again
@@ -137,7 +179,7 @@
           </div>
         </div>
       </div>
-  
+
     </div><!-- /gc-content -->
 
   </div>

@@ -38,6 +38,13 @@ import {
   normalizeCountryEntries,
   pickFiftyFiftyEliminations,
 } from './guess-club.engine';
+import {
+  buildRoundSummary,
+  clampElapsedMs,
+  formatSeconds,
+  type QuestionAttemptLog,
+  type RoundSummaryStats,
+} from '../../utils/quiz-summary';
 
 type GamePhase = 'title' | 'playing' | 'gameover';
 
@@ -75,6 +82,8 @@ export class GuessClubComponent implements OnInit, OnDestroy {
   answeredCount = 0;
   clubsGuessed = 0;
   countriesGuessed = 0;
+  attemptLogs: QuestionAttemptLog[] = [];
+  roundSummary: RoundSummaryStats = buildRoundSummary([]);
 
   timeLeft = ARCADE_ROUND_SECONDS;
   maxTime = ARCADE_ROUND_SECONDS;
@@ -314,6 +323,8 @@ export class GuessClubComponent implements OnInit, OnDestroy {
     this.answeredCount = 0;
     this.clubsGuessed = 0;
     this.countriesGuessed = 0;
+    this.attemptLogs = [];
+    this.roundSummary = buildRoundSummary([]);
     this.isNewRecord = false;
     this.copiedShare = false;
     this.milestoneBanner = '';
@@ -411,7 +422,12 @@ export class GuessClubComponent implements OnInit, OnDestroy {
       this.clearTickInterval();
     }
 
-    const answerElapsedMs = this.isBrowser ? Math.max(0, performance.now() - this.roundStartedAt) : 1500;
+    const maxRoundMs =
+      (this.gameFormat === 'arcade' ? ARCADE_ROUND_SECONDS : BLITZ_TOTAL_SECONDS) * 1000;
+    const answerElapsedMs = clampElapsedMs(
+      this.isBrowser ? performance.now() - this.roundStartedAt : 1500,
+      maxRoundMs
+    );
     const isCorrect = option.id === this.currentRound.target.id;
 
     this.selectedOptionId = option.id;
@@ -419,6 +435,14 @@ export class GuessClubComponent implements OnInit, OnDestroy {
     this.roundCorrect = isCorrect;
     this.roundTimedOut = false;
     this.answeredCount++;
+    this.attemptLogs.push({
+      questionNumber: this.answeredCount,
+      name: this.currentRound.target.name,
+      kind: this.currentRound.target.kind,
+      correct: isCorrect,
+      timedOut: false,
+      elapsedMs: answerElapsedMs,
+    });
 
     if (isCorrect) {
       this.handleCorrectAnswer(answerElapsedMs);
@@ -441,6 +465,14 @@ export class GuessClubComponent implements OnInit, OnDestroy {
     this.roundCorrect = false;
     this.roundTimedOut = true;
     this.answeredCount++;
+    this.attemptLogs.push({
+      questionNumber: this.answeredCount,
+      name: this.currentRound.target.name,
+      kind: this.currentRound.target.kind,
+      correct: false,
+      timedOut: true,
+      elapsedMs: ARCADE_ROUND_SECONDS * 1000,
+    });
     this.handleWrongAnswer();
   }
 
@@ -531,6 +563,7 @@ export class GuessClubComponent implements OnInit, OnDestroy {
 
   private finishGame(): void {
     this.clearTimers();
+    this.roundSummary = buildRoundSummary(this.attemptLogs);
     this.phase = 'gameover';
     this.syncBodyState();
 
@@ -614,7 +647,7 @@ export class GuessClubComponent implements OnInit, OnDestroy {
           ? 'Clubs'
           : 'National Teams';
     const formatLabel = this.gameFormat === 'arcade' ? 'Arcade' : '60s Blitz';
-    const summary = `Guess the Club (${formatLabel} · ${modeLabel}): ${this.score} pts · Streak ${this.bestRunStreak} · ${this.accuracyPercent}% accuracy [${this.playerRank}]`;
+    const summary = `Guess the Club (${formatLabel} · ${modeLabel}): ${this.score} pts · ${this.roundSummary.correctCount}/${this.roundSummary.totalAttempts} (${this.accuracyPercent}%) · ${this.roundSummary.averageTimeSeconds.toFixed(1)}s/question · Streak ${this.bestRunStreak} [${this.playerRank}]`;
 
     try {
       await navigator.clipboard.writeText(summary);
@@ -629,6 +662,11 @@ export class GuessClubComponent implements OnInit, OnDestroy {
   }
 
   // ─── Template Helpers ─────────────────────────────────────────────────────
+
+  formatQuestionTime(ms: number | null): string {
+    if (ms === null) return '—';
+    return formatSeconds(ms);
+  }
 
   optionStateClass(option: QuizOption): Record<string, boolean> {
     const eliminated = this.eliminatedIds.has(option.id);

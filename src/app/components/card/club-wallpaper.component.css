@@ -1,40 +1,185 @@
-.tw-modal-content {
-  background: #fff;
-  color: #111;
-  border: 1px solid #d4d6da;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+.wallpaper-backdrop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1250 !important;
 }
 
-.tw-modal-content header {
-  border-bottom: 1px solid #e5e7eb;
+.wallpaper-modal {
+  width: 100%;
+  max-width: 820px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid #d4d7de;
+  background: #ffffff;
+  color: #111318;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.wallpaper-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-bottom: 1px solid #e6e8ee;
+  background: #fafafa;
+}
+
+.wallpaper-modal-heading {
+  min-width: 0;
+  text-align: left;
+}
+
+.wallpaper-modal-heading h5 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #0e1116;
+}
+
+.wallpaper-modal-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: #5b6270;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wallpaper-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid #d4d7de;
+  background: #ffffff;
+  color: #181c24;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.wallpaper-close-btn:hover {
+  background: #111318;
+  border-color: #111318;
+  color: #ffffff;
+}
+
+.wallpaper-modal-body {
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr);
+  gap: 24px;
+  padding: 22px;
+  align-items: center;
+}
+
+/* ─── Preview Column ──────────────────────────────────────────────────────── */
+
+.wallpaper-preview-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.wallpaper-preview-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 224px;
+  aspect-ratio: 9 / 16;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #d4d7de;
+  background: #0d1015;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  transition: aspect-ratio 0.2s ease;
+}
+
+.wallpaper-preview-frame.is-desktop {
+  max-width: 268px;
+  aspect-ratio: 16 / 9;
+}
+
+.wallpaper-preview-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 15px;
+}
+
+.wallpaper-preview-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(11, 13, 18, 0.45);
+  color: #ffffff;
+  font-size: 1.25rem;
+}
+
+.wallpaper-preview-meta {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #5b6270;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Controls Column ─────────────────────────────────────────────────────── */
+
+.wallpaper-controls-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.wallpaper-formats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid #d4d7de;
+  background: #f2f4f7;
+}
+
+.wallpaper-formats button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #4b5260;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.wallpaper-formats button.active {
+  background: #111318;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
 }
 
 .wallpaper-styles {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.wallpaper-formats {
-  display: inline-flex;
-  margin: 4px 0 14px;
-  border: 1px solid #bfc3ca;
-}
-
-.wallpaper-formats button {
-  min-width: 90px;
-  padding: 8px 12px;
-  border: 0;
-  background: #fff;
-  color: #111;
-  cursor: pointer;
-}
-
-.wallpaper-formats button.active {
-  background: #000;
-  color: #fff;
-  font-weight: 600;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .wallpaper-style-btn {
@@ -42,96 +187,142 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 84px;
-  padding: 10px 6px;
-  border: 2px solid transparent;
-  border-radius: 0;
-  background:
-    linear-gradient(#fafafa, #fafafa) padding-box,
-    linear-gradient(160deg, #dbe4ea, #bfc3ca) border-box;
-  color: #222;
+  gap: 7px;
+  min-height: 76px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  border: 1px solid #dcdfe6;
+  background: #f8f9fb;
+  color: #262b35;
   cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .wallpaper-style-icon {
-  font-size: 24px;
+  font-size: 1.1rem;
   line-height: 1;
 }
 
 .wallpaper-style-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   line-height: 1.2;
   text-align: center;
 }
 
 .wallpaper-style-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(80, 90, 110, 0.2);
+  transform: translateY(-1px);
+  border-color: #9ba3b2;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(17, 19, 24, 0.08);
 }
 
 .wallpaper-style-btn.active {
-  background:
-    linear-gradient(#000, #000) padding-box,
-    linear-gradient(160deg, #dbe4ea, #bfc3ca 40%, #f3f4f6 100%) border-box;
-  color: #fff;
-  box-shadow: 0 0 12px rgba(100, 110, 130, 0.35);
+  border-color: #111318;
+  background: #111318;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(17, 19, 24, 0.22);
 }
 
 .wallpaper-style-desc {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin: 14px 0 0;
-  padding: 10px 12px;
-  border-left: 3px solid #000;
-  background: #f5f6f8;
-  color: #333;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #e2e5ec;
+  background: #f6f7f9;
+  color: #404652;
   text-align: left;
-  font-size: 13px;
+  font-size: 0.82rem;
+  line-height: 1.4;
 }
 
 .wallpaper-style-desc strong {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: 12px;
-  color: #000;
+  color: #111318;
 }
 
-/* Modo oscuro */
-:host-context([data-theme='dark']) .tw-modal-content {
+.wallpaper-download-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid #111318;
+  background: #111318;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.wallpaper-download-btn:hover:not(:disabled) {
+  background: #232833;
+  border-color: #232833;
+  transform: translateY(-1px);
+}
+
+.wallpaper-download-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ─── Dark Mode ───────────────────────────────────────────────────────────── */
+
+:host-context([data-theme='dark']) .wallpaper-modal {
   background: #11141a;
   color: #f1f3f6;
-  border: 1px solid #343b48;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+  border-color: #343b48;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
 }
 
-:host-context([data-theme='dark']) .tw-modal-content header {
-  border-bottom: 1px solid #242934;
+:host-context([data-theme='dark']) .wallpaper-modal-header {
+  background: #161a22;
+  border-bottom-color: #262c37;
 }
 
-:host-context([data-theme='dark']) .tw-modal-content .tw-button.bg-black {
-  border: 1px solid #48505e;
-  background-color: #1a1f29 !important;
-  color: #f3f4f6 !important;
+:host-context([data-theme='dark']) .wallpaper-modal-heading h5 {
+  color: #f3f4f6;
 }
 
-:host-context([data-theme='dark']) .tw-modal-content .tw-button.bg-black:hover {
-  background-color: #f3f4f6 !important;
-  color: #0b0d12 !important;
+:host-context([data-theme='dark']) .wallpaper-modal-subtitle,
+:host-context([data-theme='dark']) .wallpaper-preview-meta {
+  color: #9ca5b4;
+}
+
+:host-context([data-theme='dark']) .wallpaper-close-btn {
+  border-color: #3a4250;
+  background: #1a1f29;
+  color: #f3f4f6;
+}
+
+:host-context([data-theme='dark']) .wallpaper-close-btn:hover {
+  background: #f3f4f6;
+  border-color: #f3f4f6;
+  color: #0b0d12;
+}
+
+:host-context([data-theme='dark']) .wallpaper-preview-frame {
+  border-color: #343b48;
 }
 
 :host-context([data-theme='dark']) .wallpaper-formats {
-  border: 1px solid #3c4350;
+  border-color: #343b48;
+  background: #161a22;
 }
 
 :host-context([data-theme='dark']) .wallpaper-formats button {
-  background: #161a22;
-  color: #d8dde6;
+  color: #a6afbe;
 }
 
 :host-context([data-theme='dark']) .wallpaper-formats button.active {
@@ -140,31 +331,77 @@
 }
 
 :host-context([data-theme='dark']) .wallpaper-style-btn {
-  background:
-    linear-gradient(#141820, #141820) padding-box,
-    linear-gradient(160deg, #3a3d42, #1f242e) border-box;
-  color: #cfd3d8;
+  border-color: #2b323f;
+  background: #161a22;
+  color: #cfd5df;
 }
 
 :host-context([data-theme='dark']) .wallpaper-style-btn:hover {
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  border-color: #5b6578;
+  background: #1d222d;
+  color: #ffffff;
 }
 
 :host-context([data-theme='dark']) .wallpaper-style-btn.active {
-  background:
-    linear-gradient(#0b0d12, #0b0d12) padding-box,
-    linear-gradient(160deg, #dbe4ea, #bfc3ca 40%, #f3f4f6 100%) border-box;
-  color: #fff;
-  box-shadow: 0 0 12px rgba(200, 210, 220, 0.35);
+  border-color: #f3f4f6;
+  background: #f3f4f6;
+  color: #0b0d12;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
 :host-context([data-theme='dark']) .wallpaper-style-desc {
-  border-left: 3px solid #bfc3ca;
-  background: rgba(255, 255, 255, 0.05);
-  color: #d8dde6;
+  border-color: #2b323f;
+  background: #161a22;
+  color: #c7ceda;
 }
 
 :host-context([data-theme='dark']) .wallpaper-style-desc strong {
-  color: #fff;
+  color: #ffffff;
+}
+
+:host-context([data-theme='dark']) .wallpaper-download-btn {
+  border-color: #f3f4f6;
+  background: #f3f4f6;
+  color: #0b0d12;
+}
+
+:host-context([data-theme='dark']) .wallpaper-download-btn:hover:not(:disabled) {
+  background: #dfe3ea;
+  border-color: #dfe3ea;
+}
+
+/* ─── Mobile Reflow ───────────────────────────────────────────────────────── */
+
+@media (max-width: 680px) {
+  .wallpaper-backdrop {
+    padding: 12px;
+    align-items: flex-start;
+  }
+
+  .wallpaper-modal {
+    border-radius: 20px;
+  }
+
+  .wallpaper-modal-header {
+    padding: 14px 16px;
+  }
+
+  .wallpaper-modal-body {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .wallpaper-preview-frame {
+    max-width: 156px;
+  }
+
+  .wallpaper-preview-frame.is-desktop {
+    max-width: 240px;
+  }
+
+  .wallpaper-style-btn {
+    min-height: 68px;
+    padding: 8px 6px;
+  }
 }

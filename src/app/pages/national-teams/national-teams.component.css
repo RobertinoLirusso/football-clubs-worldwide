@@ -917,7 +917,7 @@ footer p {
   max-width: 760px;
   margin: auto;
   border: 2px solid #000;
-  border-radius: 0;
+  border-radius: 20px;
   background:
     linear-gradient(#eceef2, #eceef2) padding-box,
     linear-gradient(160deg, #e5e6e8, #dbe4ea, #bfc3ca, #e4e6ea, #e5e6e8) border-box;
@@ -943,34 +943,34 @@ footer p {
   z-index: 1;
 }
 
-#teamModal .team-modal > * {
+#teamModal .team-modal > *:not(.modal-close) {
   position: relative;
   z-index: 3;
 }
 
-#teamModal .modal-close,
-#zoomModal .modal-close {
+#teamModal .team-modal > .modal-close,
+#zoomModal .zoom-modal > .modal-close {
   position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 4;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   padding: 0;
-  border: 0;
-  border-radius: 0;
+  border: 1px solid rgba(140, 152, 170, 0.38);
+  border-radius: 9999px;
   background: #000;
   color: #fff;
   font-size: 16px;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-#teamModal .modal-close:hover,
-#zoomModal .modal-close:hover {
+#teamModal .team-modal > .modal-close:hover,
+#zoomModal .zoom-modal > .modal-close:hover {
   background: #fff;
   color: #000;
 }
@@ -979,7 +979,7 @@ footer p {
   display: flex;
   align-items: center;
   gap: 32px;
-  padding: 40px 36px 32px;
+  padding: 48px 36px 32px;
 }
 
 /* Columna del escudo + botón de descarga */
@@ -1013,7 +1013,7 @@ footer p {
   height: 230px;
   padding: 22px;
   border: 2px solid transparent;
-  border-radius: 0;
+  border-radius: 16px;
   background:
     linear-gradient(#eceef2, #eceef2) padding-box,
     linear-gradient(160deg, #dbe4ea, #bfc3ca 30%, #f3f4f6 60%, #d4d6da 100%) border-box;
@@ -1052,6 +1052,7 @@ footer p {
   position: absolute;
   inset: 0;
   z-index: 4;
+  border-radius: 14px;
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
@@ -1073,6 +1074,7 @@ footer p {
   justify-content: center;
   width: 100%;
   height: 100%;
+  border-radius: 12px;
   font-size: 84px;
   color: #aab0b9;
 }
@@ -1084,7 +1086,8 @@ footer p {
   width: 100%;
   padding: 0;
   border: 2px solid transparent;
-  border-radius: 0;
+  border-radius: 12px;
+  overflow: hidden;
   background:
     linear-gradient(#fff, #fff) padding-box,
     linear-gradient(160deg, #dbe4ea, #bfc3ca 30%, #f3f4f6 60%, #d4d6da 100%) border-box;
@@ -1102,6 +1105,7 @@ footer p {
   align-items: center;
   justify-content: center;
   flex: 0 0 46px;
+  border-radius: 9px 0 0 9px;
   background: #000;
   color: #fff;
   font-size: 16px;
@@ -1203,6 +1207,7 @@ footer p {
 .team-location .fi {
   font-size: 1.15rem;
   flex-shrink: 0;
+  border-radius: 3px;
 }
 
 .team-actions {
@@ -1220,7 +1225,7 @@ footer p {
   min-height: 44px;
   padding: 0 12px;
   border: 2px solid transparent;
-  border-radius: 0;
+  border-radius: 12px;
   background:
     linear-gradient(#000, #000) padding-box,
     linear-gradient(160deg, #dbe4ea, #e4e6ea, #bfc3ca, #e5e6e8, #bbc5ce) border-box;
@@ -1271,7 +1276,7 @@ footer p {
   max-width: 520px;
   margin: auto;
   border: 2px solid transparent;
-  border-radius: 0;
+  border-radius: 20px;
   background:
     linear-gradient(#eceef2, #eceef2) padding-box,
     linear-gradient(160deg, #e5e6e8, #dbe4ea, #bfc3ca, #e4e6ea, #e5e6e8) border-box;
@@ -1310,7 +1315,7 @@ footer p {
   z-index: 1;
 }
 
-#zoomModal .zoom-modal > * {
+#zoomModal .zoom-modal > *:not(.modal-close) {
   position: relative;
   z-index: 3;
 }
@@ -1320,7 +1325,7 @@ footer p {
   flex-direction: column;
   align-items: stretch;
   gap: 16px;
-  padding: 44px 28px 22px;
+  padding: 52px 28px 24px;
 }
 
 .zoom-stage {
@@ -1329,7 +1334,7 @@ footer p {
   justify-content: center;
   padding: 22px;
   border: 2px solid transparent;
-  border-radius: 0;
+  border-radius: 16px;
   background:
     linear-gradient(#eceef2, #eceef2) padding-box,
     linear-gradient(160deg, #dbe4ea, #bfc3ca 30%, #f3f4f6 60%, #d4d6da 100%) border-box;
@@ -1356,6 +1361,7 @@ footer p {
 .zoom-caption .fi {
   flex: 0 0 auto;
   font-size: 1.6rem;
+  border-radius: 4px;
 }
 
 .zoom-caption-text {
@@ -1585,8 +1591,8 @@ footer p {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 8px;
-  border-radius: 0;
+  padding: 4px 10px;
+  border-radius: 9999px;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1628,7 +1634,7 @@ footer p {
 .year-chip {
   padding: 4px 9px;
   border: 1px solid #c9a227;
-  border-radius: 0;
+  border-radius: 8px;
   background: #fff;
   color: #000;
   font-size: 13px;
@@ -1893,15 +1899,17 @@ footer p {
     repeating-linear-gradient(108deg, transparent, transparent 16px, rgba(255, 255, 255, 0.025) 17px, rgba(255, 255, 255, 0.025) 18px);
 }
 
-:host-context([data-theme='dark']) #teamModal .modal-close,
-:host-context([data-theme='dark']) #zoomModal .modal-close {
+:host-context([data-theme='dark']) #teamModal .team-modal > .modal-close,
+:host-context([data-theme='dark']) #zoomModal .zoom-modal > .modal-close {
   background: #1a1f29;
+  border-color: #3c4350;
   color: #f3f4f6;
 }
 
-:host-context([data-theme='dark']) #teamModal .modal-close:hover,
-:host-context([data-theme='dark']) #zoomModal .modal-close:hover {
+:host-context([data-theme='dark']) #teamModal .team-modal > .modal-close:hover,
+:host-context([data-theme='dark']) #zoomModal .zoom-modal > .modal-close:hover {
   background: #f3f4f6;
+  border-color: #f3f4f6;
   color: #0b0d12;
 }
 
@@ -2126,7 +2134,7 @@ footer p {
   .team-modal-body {
     flex-direction: column;
     gap: 20px;
-    padding: 52px 20px 24px;
+    padding: 56px 20px 24px;
   }
 
   .team-crest-col {
