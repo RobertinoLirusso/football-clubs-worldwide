@@ -1,7 +1,7 @@
 import { Component, OnInit, HostListener, ViewChild, ElementRef } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { COUNTRY_FLAG_MAP } from '../../utils/country-flags';
 import { SeoService } from '../../services/seo.service';
+import { ClubService } from '../../services/club.service';
 
 @Component({
   selector: 'app-national-teams',
@@ -111,7 +111,7 @@ export class NationalTeamsComponent implements OnInit {
   suggestionsOpen = false;
   activeSuggestion = -1;
 
-  constructor(private http: HttpClient, private seoService: SeoService) {}
+  constructor(private clubService: ClubService, private seoService: SeoService) {}
 
   ngOnInit(): void {
     this.loadFavorites();
@@ -154,7 +154,7 @@ export class NationalTeamsComponent implements OnInit {
   }
 
   loadNationalTeams(): void {
-    this.http.get<any[]>('/assets/json/national_teams.json').subscribe({
+    this.clubService.getNationalTeams().subscribe({
       next: (data) => {
         // Ordenar de A a Z por el campo "club_name"
         this.teams = data.sort((a, b) => a.club_name.localeCompare(b.club_name));
