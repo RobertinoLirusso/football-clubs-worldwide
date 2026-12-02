@@ -24,9 +24,20 @@ export class ClubWallpaperService {
   async generateWallpaper(
     club: any,
     style: WallpaperStyleId | string,
-    format: WallpaperFormat
+    format: WallpaperFormat,
+    backgroundColor?: string,
+    backgroundColorB?: string,
+    showClubLocation = true
   ): Promise<{ dataUrl: string; filename: string }> {
-    const canvas = await this.renderWallpaperCanvas(club, style as WallpaperStyleId, format);
+    const canvas = await this.renderWallpaperCanvas(
+      club,
+      style as WallpaperStyleId,
+      format,
+      undefined,
+      backgroundColor,
+      backgroundColorB,
+      showClubLocation
+    );
     const cleanName = cleanClubNameForWallpaper(club?.club_name || 'club');
     return {
       dataUrl: canvas.toDataURL('image/png'),
@@ -38,7 +49,10 @@ export class ClubWallpaperService {
     club: any,
     style: WallpaperStyleId,
     format: WallpaperFormat,
-    targetCanvas?: HTMLCanvasElement
+    targetCanvas?: HTMLCanvasElement,
+    backgroundColor?: string,
+    backgroundColorB?: string,
+    showClubLocation = true
   ): Promise<HTMLCanvasElement> {
     await this.ensureFontLoaded();
 
@@ -55,11 +69,25 @@ export class ClubWallpaperService {
       ? this.extractClubColors(logo)
       : { primary: '#1e3a5f', secondary: undefined };
     const palette = buildClubColorPalette(primary, secondary);
+    const styleColor = backgroundColorB || palette.primary;
+    const backgroundPalette = backgroundColor
+      ? {
+          ...palette,
+          ink: backgroundColor,
+          dark: backgroundColor,
+          mid: styleColor,
+          primary: styleColor,
+          secondary: styleColor,
+          highlight: styleColor,
+          metallic: styleColor,
+        }
+      : palette;
 
     const cleanName = cleanClubNameForWallpaper(club?.club_name || 'Football Club');
     const wallpaperClub = {
       ...club,
       club_name: cleanName,
+      city_country: showClubLocation ? club?.city_country : '',
     };
 
     const { width, height } =
@@ -72,36 +100,38 @@ export class ClubWallpaperService {
     const ctx = canvas.getContext('2d')!;
     ctx.clearRect(0, 0, width, height);
 
-    this.rng = this.makeRng(this.hashString(`${cleanName}|${style}|${format}`));
+    const seed = `${cleanName}|${style}|${format}|${backgroundColor || 'club-colors'}`;
+    const customization = `${backgroundColorB ? `|${backgroundColorB}` : ''}${showClubLocation ? '' : '|without-location'}`;
+    this.rng = this.makeRng(this.hashString(`${seed}${customization}`));
 
     switch (style) {
       case 'heritage':
-        this.drawHeritageBackground(ctx, width, height, palette, format);
+        this.drawHeritageBackground(ctx, width, height, backgroundPalette, format);
         break;
       case 'sash':
-        this.drawSashBackground(ctx, width, height, palette, format);
+        this.drawSashBackground(ctx, width, height, backgroundPalette, format);
         break;
       case 'tactical':
-        this.drawTacticalBackground(ctx, width, height, palette, format);
+        this.drawTacticalBackground(ctx, width, height, backgroundPalette, format);
         break;
       case 'duotone':
-        this.drawDuotoneBackground(ctx, width, height, palette, format);
+        this.drawDuotoneBackground(ctx, width, height, backgroundPalette, format);
         break;
       case 'spotlight':
-        this.drawSpotlightBackground(ctx, width, height, palette, format);
+        this.drawSpotlightBackground(ctx, width, height, backgroundPalette, format);
         break;
       case 'champions':
-        this.drawChampionsBackground(ctx, width, height, palette, format);
+        this.drawChampionsBackground(ctx, width, height, backgroundPalette, format);
         break;
       case 'chevron':
-        this.drawChevronBackground(ctx, width, height, palette, format);
+        this.drawChevronBackground(ctx, width, height, backgroundPalette, format, Boolean(backgroundColor));
         break;
       case 'minimal':
-        this.drawMinimalBackground(ctx, width, height, palette, format);
+        this.drawMinimalBackground(ctx, width, height, backgroundPalette, format);
         break;
       case 'matchday':
       default:
-        this.drawMatchdayBackground(ctx, width, height, palette, format);
+        this.drawMatchdayBackground(ctx, width, height, backgroundPalette, format);
         break;
     }
 
@@ -112,7 +142,7 @@ export class ClubWallpaperService {
       : computeCrestPlacement(400, 400, width, height, format);
 
     this.drawClubCrest(ctx, logo, crest, palette, style);
-    this.drawClubTypography(ctx, width, height, wallpaperClub, crest, palette, style, format);
+    this.drawClubTypography(ctx, width, height, wallpaperClub, crest, backgroundPalette, style, format);
 
     return canvas;
   }
@@ -815,9 +845,9 @@ export class ClubWallpaperService {
     format: WallpaperFormat
   ): void {
     const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#050608');
+    bg.addColorStop(0, p.dark);
     bg.addColorStop(0.55, p.ink);
-    bg.addColorStop(1, '#040507');
+    bg.addColorStop(1, p.dark);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
@@ -860,9 +890,9 @@ export class ClubWallpaperService {
     format: WallpaperFormat
   ): void {
     const bg = ctx.createLinearGradient(0, 0, w, h);
-    bg.addColorStop(0, '#0a0c10');
-    bg.addColorStop(0.5, mixHexColors('#10131a', p.dark, 0.45));
-    bg.addColorStop(1, '#07080b');
+    bg.addColorStop(0, p.dark);
+    bg.addColorStop(0.5, mixHexColors(p.ink, p.dark, 0.45));
+    bg.addColorStop(1, p.ink);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
@@ -903,7 +933,8 @@ export class ClubWallpaperService {
     w: number,
     h: number,
     p: ClubColorPalette,
-    format: WallpaperFormat
+    format: WallpaperFormat,
+    useCustomColors: boolean
   ): void {
     const bg = ctx.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, p.dark);
@@ -927,7 +958,14 @@ export class ClubWallpaperService {
       ctx.closePath();
 
       const tone = idx % 2 === 0 ? p.primary : p.mid;
-      ctx.fillStyle = this.hexToRgba(tone, idx % 3 === 0 ? 0.26 : 0.14);
+      const fillOpacity = useCustomColors
+        ? idx % 3 === 0
+          ? 0.72
+          : 0.48
+        : idx % 3 === 0
+          ? 0.26
+          : 0.14;
+      ctx.fillStyle = this.hexToRgba(tone, fillOpacity);
       ctx.fill();
 
       ctx.strokeStyle = this.hexToRgba(p.highlight, 0.08);

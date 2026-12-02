@@ -1,9 +1,9 @@
 :host {
   --accent: var(--game-accent);
   --border: var(--game-border);
-  --card-back: #131313;
+  --card-back: var(--game-surface-raised);
   --card-front: #fff;
-  --matched-glow: rgba(39, 174, 96, 0.38);
+  --matched-glow: rgba(var(--game-success-rgb), 0.38);
   --radius: 12px;
   --flip-duration: 0.42s;
 }
@@ -13,12 +13,12 @@
 }
 
 .timer-block.warning .timer-digits {
-  color: #ff5252;
+  color: var(--game-danger);
   animation: pulse-warn 0.8s ease-in-out infinite alternate;
 }
 
 .timer-block.warning .timer-bar-fill {
-  background: #ff5252;
+  background: var(--game-danger);
 }
 
 @keyframes pulse-warn {
@@ -35,7 +35,7 @@
 }
 
 .card:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--game-accent);
   outline-offset: 3px;
 }
 
@@ -69,14 +69,14 @@
 .card-back {
   border: 1px solid var(--border);
   background: var(--card-back);
-  color: rgba(255, 255, 255, 0.2);
+  color: var(--game-muted);
   font-size: clamp(1.2rem, 3vw, 1.8rem);
   transition: background 0.2s, border-color 0.2s;
 }
 
 .card:hover:not(.matched):not(.no-flip) .card-back {
   border-color: var(--accent);
-  background: #1a1a1a;
+  background: var(--game-background);
   color: var(--accent);
 }
 
@@ -140,8 +140,8 @@
 }
 
 .modal-box.lost {
-  border-color: #ff5252;
-  box-shadow: 0 8px 24px rgba(255, 82, 82, 0.15);
+  border-color: var(--game-danger);
+  box-shadow: 0 8px 24px rgba(var(--game-danger-rgb), 0.15);
 }
 
 .modal-box.won .modal-icon {
@@ -149,7 +149,7 @@
 }
 
 .modal-box.lost .modal-icon {
-  color: #ff5252;
+  color: var(--game-danger);
 }
 
 @keyframes modal-in {

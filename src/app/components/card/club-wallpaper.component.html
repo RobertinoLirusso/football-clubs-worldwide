@@ -80,6 +80,44 @@
             <span>{{ selectedWallpaperInfo?.description }}</span>
           </div>
 
+          <div class="wallpaper-background-control">
+            <div class="wallpaper-background-heading">
+              <span class="wallpaper-background-title">Wallpaper background</span>
+              <span>{{ useCustomWallpaperBackground ? 'Custom gradient' : 'Club colors' }}</span>
+            </div>
+            <p class="wallpaper-background-hint">A sets the base; B colors the style pattern.</p>
+            <div class="wallpaper-background-options">
+              <label class="wallpaper-color-choice">
+                <span>A</span>
+                <input type="color"
+                       [value]="selectedWallpaperBackgroundColorA"
+                       aria-label="Choose wallpaper background color A"
+                       (input)="selectBackgroundColor($event, 'a')">
+              </label>
+              <label class="wallpaper-color-choice">
+                <span>B</span>
+                <input type="color"
+                       [value]="selectedWallpaperBackgroundColorB"
+                       aria-label="Choose wallpaper background color B"
+                       (input)="selectBackgroundColor($event, 'b')">
+              </label>
+              <button type="button"
+                      class="wallpaper-background-reset"
+                      [class.active]="!useCustomWallpaperBackground"
+                      [attr.aria-pressed]="!useCustomWallpaperBackground"
+                      (click)="useClubBackgroundColors()">
+                Use club colors
+              </button>
+            </div>
+          </div>
+
+          <label class="wallpaper-location-toggle">
+            <input type="checkbox"
+                   [checked]="showClubLocation"
+                   (change)="toggleClubLocation($event)">
+            <span>Show city and country</span>
+          </label>
+
           <button type="button"
                   class="wallpaper-download-btn"
                   [disabled]="isGeneratingWallpaper"

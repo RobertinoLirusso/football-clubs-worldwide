@@ -8,7 +8,7 @@
     --gold: var(--game-accent);
     --surface: var(--game-surface);
     --surface-2: var(--game-surface-raised);
-    --surface-3: #1a1d23;
+    --surface-3: var(--game-background);
     --border: var(--game-border);
     --correct: var(--game-success);
     --wrong: var(--game-danger);
@@ -44,7 +44,7 @@
     border-radius: 999px;
     padding: 4px 14px;
     font-size: 0.78rem;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--game-muted);
   }
   
   .cl-btn-primary {
@@ -95,7 +95,7 @@
   .cl-search {
     background: var(--surface-2) !important;
     border: 1px solid var(--border) !important;
-    color: #fff !important;
+    color: var(--game-text) !important;
     padding: 10px 16px;
     font-size: 0.95rem;
     width: 100%;
@@ -103,7 +103,7 @@
   }
   
   .cl-search::placeholder {
-    color: rgba(255, 255, 255, 0.35);
+    color: var(--game-muted);
   }
   
   .cl-pots-grid {
@@ -173,7 +173,7 @@
   
   .cl-team-country {
     font-size: 0.68rem;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--game-muted);
   }
   
   .cl-team-badge-pot {
@@ -195,7 +195,7 @@
   .cl-select-footer {
     position: sticky;
     bottom: 0;
-    background: #000;
+    background: var(--game-surface);
     border-top: 1px solid var(--border);
     padding: 14px 0 6px;
     display: flex;
@@ -337,7 +337,7 @@
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--game-muted);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -358,7 +358,7 @@
   
   .cl-score-stats {
     font-size: 0.62rem;
-    color: rgba(255, 255, 255, 0.35);
+    color: var(--game-muted);
     text-align: center;
     margin-top: 3px;
   }
@@ -377,7 +377,7 @@
     flex-direction: column;
     gap: 6px;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    scrollbar-color: rgba(var(--game-text-rgb), 0.2) transparent;
   }
   
   .cl-events-feed::-webkit-scrollbar {
@@ -385,7 +385,7 @@
   }
   
   .cl-events-feed::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(var(--game-text-rgb), 0.2);
     border-radius: 999px;
   }
   
@@ -433,14 +433,14 @@
   }
   
   .cl-event.neutral-event {
-    background: rgba(255, 255, 255, 0.03);
-    border-left: 3px solid rgba(255, 255, 255, 0.1);
+    background: rgba(var(--game-text-rgb), 0.03);
+    border-left: 3px solid rgba(var(--game-text-rgb), 0.1);
     font-style: italic;
-    color: rgba(255, 255, 255, 0.55);
+    color: var(--game-muted);
   }
   
   .cl-event-min {
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--game-muted);
     font-size: 0.75rem;
     min-width: 28px;
     flex-shrink: 0;
@@ -453,7 +453,7 @@
   }
   
   .cl-event-waiting {
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--game-muted);
     font-style: italic;
   }
   
@@ -469,7 +469,7 @@
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--game-muted);
     margin-bottom: 10px;
   }
   
@@ -512,9 +512,9 @@
     gap: 2px;
   }
   
-  .outcome-win  { color: #2ecc71; }
+  .outcome-win  { color: var(--game-success); }
   .outcome-draw { color: var(--amber); }
-  .outcome-loss { color: #e74c3c; }
+  .outcome-loss { color: var(--game-danger); }
   
   .outcome-tag {
     font-size: 0.6rem;
@@ -536,7 +536,7 @@
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--game-muted);
     margin-bottom: 8px;
   }
   
@@ -595,7 +595,7 @@
   .cl-table th {
     padding: 6px 8px;
     background: var(--surface-2);
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--game-muted);
     font-weight: 600;
     font-size: 0.68rem;
     text-transform: uppercase;
@@ -610,7 +610,7 @@
     padding: 6px 8px;
     border-bottom: 1px solid var(--border);
     text-align: center;
-    color: #fff;
+    color: var(--game-text);
   }
   
   .cl-table td:nth-child(2) {
@@ -645,7 +645,7 @@
     gap: 12px;
     padding: 8px 14px 12px;
     font-size: 0.7rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--game-muted);
   }
   
   .cl-legend span {
@@ -677,9 +677,9 @@
   }
   
   .cl-advance-banner.advance {
-    background: rgba(39, 174, 96, 0.2);
+    background: rgba(var(--game-success-rgb), 0.2);
     border: 1px solid #27ae60;
-    color: #2ecc71;
+    color: var(--game-success);
   }
   
   .cl-advance-banner.mid {
@@ -689,9 +689,9 @@
   }
   
   .cl-advance-banner.out {
-    background: rgba(192, 57, 43, 0.2);
+    background: rgba(var(--game-danger-rgb), 0.2);
     border: 1px solid var(--wrong);
-    color: #e74c3c;
+    color: var(--game-danger);
   }
   
   /* ─── Result screens ─────────────────── */
@@ -707,7 +707,7 @@
   
   .cl-result-card.lost {
     border-color: var(--wrong) !important;
-    box-shadow: 0 0 40px rgba(192, 57, 43, 0.15);
+    box-shadow: 0 0 40px rgba(var(--game-danger-rgb), 0.15);
   }
   
   .cl-result-icon {
@@ -764,7 +764,7 @@
     border-top: 1px solid var(--border);
     text-align: center;
     font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--game-muted);
   }
   
   .cl-aet-tag {
@@ -776,7 +776,7 @@
   
   .cl-final-score-recap {
     font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--game-muted);
     margin-top: 6px;
   }
   
@@ -803,7 +803,7 @@
   
   .cl-final-banner-sub {
     font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--game-muted);
     margin-top: 2px;
   }
   
@@ -821,7 +821,7 @@
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--game-muted);
     margin-bottom: 10px;
   }
   
@@ -849,12 +849,12 @@
   
   .cl-kickoff-vs {
     font-size: 0.7rem;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--game-muted);
   }
   
   .cl-kickoff-hint {
     font-size: 0.72rem;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--game-muted);
     margin-top: 12px;
   }
   
@@ -892,7 +892,7 @@
   
   .cl-formation-desc {
     font-size: 0.68rem;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--game-muted);
     margin-bottom: 6px;
     line-height: 1.3;
   }
@@ -907,11 +907,11 @@
     padding: 1px 6px;
     border-radius: 4px;
     background: var(--surface-3);
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--game-muted);
   }
   
-  .cl-mod.positive { color: #2ecc71; }
-  .cl-mod.negative { color: #e74c3c; }
+  .cl-mod.positive { color: var(--game-success); }
+  .cl-mod.negative { color: var(--game-danger); }
   
   .cl-halftime-title {
     font-size: 1rem;
@@ -940,7 +940,7 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 10px 8px;
-    color: #fff;
+    color: var(--game-text);
     font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
@@ -953,8 +953,8 @@
   
   .cl-boost-btn.active {
     border-color: var(--correct);
-    background: rgba(39, 174, 96, 0.15);
-    color: #2ecc71;
+    background: rgba(var(--game-success-rgb), 0.15);
+    color: var(--game-success);
   }
   
   .cl-boost-btn:disabled {
@@ -964,7 +964,7 @@
   
   .cl-boost-count {
     font-size: 0.65rem;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--game-muted);
     font-weight: 400;
   }
   
@@ -973,7 +973,7 @@
   .cl-bracket {
     width: 100%;
     margin-top: 20px;
-    background: linear-gradient(180deg, #0e0e0e 0%, #141414 100%);
+    background: var(--game-surface);
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 16px 12px 20px;
@@ -1032,7 +1032,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--game-muted);
     text-align: center;
     padding-bottom: 4px;
     border-bottom: 1px solid var(--border);
@@ -1094,7 +1094,7 @@
   
   .cl-match-card.final {
     padding: 12px;
-    background: linear-gradient(145deg, #1a1a1a, #121212);
+    background: var(--game-surface-raised);
     border-color: rgba(var(--game-accent-rgb), 0.35);
   }
   
@@ -1111,7 +1111,7 @@
   }
   
   .cl-team.winner .cl-name {
-    color: #2ecc71;
+    color: var(--game-success);
     font-weight: 700;
   }
   
@@ -1126,7 +1126,7 @@
   .cl-name {
     font-size: 0.68rem;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.88);
+    color: var(--game-muted);
     line-height: 1.25;
     white-space: normal;
     overflow: hidden;
@@ -1139,14 +1139,14 @@
   .cl-vs {
     text-align: center;
     font-size: 0.6rem;
-    color: rgba(255, 255, 255, 0.3);
+    color: var(--game-muted);
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
   
   .cl-tbd {
     font-size: 0.7rem;
-    color: rgba(255, 255, 255, 0.3);
+    color: var(--game-muted);
     font-style: italic;
     text-align: center;
     width: 100%;
@@ -1164,7 +1164,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--game-muted);
     margin-bottom: 8px;
   }
   

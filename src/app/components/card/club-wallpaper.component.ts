@@ -46,6 +46,10 @@ export class ClubWallpaperComponent implements OnChanges, AfterViewInit {
 
   selectedWallpaperStyle: WallpaperStyleId = 'matchday';
   selectedWallpaperFormat: WallpaperFormat = 'mobile';
+  selectedWallpaperBackgroundColorA = '#1e3a5f';
+  selectedWallpaperBackgroundColorB = '#ffd100';
+  useCustomWallpaperBackground = false;
+  showClubLocation = true;
   isGeneratingWallpaper = false;
   isRenderingPreview = false;
 
@@ -99,6 +103,29 @@ export class ClubWallpaperComponent implements OnChanges, AfterViewInit {
     this.schedulePreviewRender();
   }
 
+  selectBackgroundColor(event: Event, color: 'a' | 'b'): void {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    if (color === 'a') {
+      this.selectedWallpaperBackgroundColorA = event.target.value;
+    } else {
+      this.selectedWallpaperBackgroundColorB = event.target.value;
+    }
+    this.useCustomWallpaperBackground = true;
+    this.schedulePreviewRender();
+  }
+
+  useClubBackgroundColors(): void {
+    if (!this.useCustomWallpaperBackground) return;
+    this.useCustomWallpaperBackground = false;
+    this.schedulePreviewRender();
+  }
+
+  toggleClubLocation(event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    this.showClubLocation = event.target.checked;
+    this.schedulePreviewRender();
+  }
+
   private schedulePreviewRender(): void {
     if (!this.isBrowser || !this.isOpen || !this.club) return;
     setTimeout(() => {
@@ -119,7 +146,10 @@ export class ClubWallpaperComponent implements OnChanges, AfterViewInit {
         this.club,
         this.selectedWallpaperStyle,
         this.selectedWallpaperFormat,
-        canvas
+        canvas,
+        this.useCustomWallpaperBackground ? this.selectedWallpaperBackgroundColorA : undefined,
+        this.useCustomWallpaperBackground ? this.selectedWallpaperBackgroundColorB : undefined,
+        this.showClubLocation
       );
     } catch {
       // Keep canvas fallback quiet
@@ -140,7 +170,10 @@ export class ClubWallpaperComponent implements OnChanges, AfterViewInit {
       const { dataUrl, filename } = await this.wallpaperService.generateWallpaper(
         club,
         this.selectedWallpaperStyle,
-        this.selectedWallpaperFormat
+        this.selectedWallpaperFormat,
+        this.useCustomWallpaperBackground ? this.selectedWallpaperBackgroundColorA : undefined,
+        this.useCustomWallpaperBackground ? this.selectedWallpaperBackgroundColorB : undefined,
+        this.showClubLocation
       );
       const link = document.createElement('a');
       link.download = filename;

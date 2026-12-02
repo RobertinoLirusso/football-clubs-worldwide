@@ -4,7 +4,7 @@
   
       <!-- ══════ LOADING ══════ -->
       <div *ngIf="clubs.length === 0" class="gc-center">
-        <p class="text-white">Loading clubs…</p>
+        <p class="text-[var(--game-text)]">Loading clubs…</p>
       </div>
   
       <!-- ══════ HOME ══════ -->
@@ -12,7 +12,7 @@
         <div class="gc-card game-panel">
           <div class="game-home-icon"><i class="fas fa-globe" aria-hidden="true"></i></div>
           <h2 class="game-title text-center">Guess the Country</h2>
-          <p class="text-silver-300 text-center">
+          <p class="text-[var(--game-muted)] text-center">
             See the club logo and pick the correct country flag.<br>
             You have <strong class="accent">10 seconds</strong> per question.
           </p>
@@ -20,17 +20,17 @@
           <div class="gc-phase-list">
             <div class="gc-phase-item">
               <span class="phase-badge group">Group Stage</span>
-              <span class="text-silver-300">3 questions — need ≥2 to advance</span>
+              <span class="text-[var(--game-muted)]">3 questions — need ≥2 to advance</span>
             </div>
             <div class="gc-phase-arrow">↓</div>
             <div class="gc-phase-item">
               <span class="phase-badge playoff">Playoff</span>
-              <span class="text-silver-300">2 questions — need ≥1 (only if 2/3 in group)</span>
+              <span class="text-[var(--game-muted)]">2 questions — need ≥1 (only if 2/3 in group)</span>
             </div>
             <div class="gc-phase-arrow">↓</div>
             <div class="gc-phase-item">
               <span class="phase-badge knockout">Knockouts</span>
-              <span class="text-silver-300">Round of 16 · QF · SF · Final — 1 question each</span>
+              <span class="text-[var(--game-muted)]">Round of 16 · QF · SF · Final — 1 question each</span>
             </div>
           </div>
   
@@ -69,7 +69,7 @@
           <div class="gc-logo-bg rounded-2xl">
             <img [src]="question.club.club_logo" [alt]="question.club.club_name" class="gc-logo" />
           </div>
-          <p class="gc-club-name text-white text-center">
+          <p class="gc-club-name text-[var(--game-text)] text-center">
             {{ question.club.club_name }}
           </p>
         </div>
@@ -116,10 +116,10 @@
           </div>
 
           <div *ngIf="roundSummary.attempts.length > 0" class="gc-group-recap">
-            <p class="text-silver-300 text-center gc-recap-title">Time taken per question:</p>
+            <p class="text-[var(--game-muted)] text-center gc-recap-title">Time taken per question:</p>
             <div *ngFor="let r of roundSummary.attempts" class="gc-recap-row">
               <span class="gc-recap-stage">{{ r.stageLabel || 'Round' }}</span>
-              <span class="gc-recap-name text-white">{{ r.name }}</span>
+              <span class="gc-recap-name text-[var(--game-text)]">{{ r.name }}</span>
               <span [class]="r.correct ? 'text-green-500' : 'text-red-500'">
                 {{ r.correct ? '✔' : '✘' }}
               </span>
@@ -140,7 +140,7 @@
         <div class="gc-card game-panel gc-result-card won" data-testid="country-round-summary">
           <div class="gc-result-icon">🏆</div>
           <h2 class="game-title text-center">Champion!</h2>
-          <p class="text-silver-300 text-center">
+          <p class="text-[var(--game-muted)] text-center">
             You survived the Group Stage, made it through the Knockouts<br>
             and won the <strong class="accent">Final</strong>. Congratulations!
           </p>
@@ -161,10 +161,10 @@
           </div>
 
           <div *ngIf="roundSummary.attempts.length > 0" class="gc-group-recap">
-            <p class="text-silver-300 text-center gc-recap-title">Time taken per question:</p>
+            <p class="text-[var(--game-muted)] text-center gc-recap-title">Time taken per question:</p>
             <div *ngFor="let r of roundSummary.attempts" class="gc-recap-row">
               <span class="gc-recap-stage">{{ r.stageLabel || 'Round' }}</span>
-              <span class="gc-recap-name text-white">{{ r.name }}</span>
+              <span class="gc-recap-name text-[var(--game-text)]">{{ r.name }}</span>
               <span [class]="r.correct ? 'text-green-500' : 'text-red-500'">
                 {{ r.correct ? '✔' : '✘' }}
               </span>

@@ -100,7 +100,7 @@
     font-size: 0.65rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: rgba(255,255,255,0.45);
+    color: var(--game-muted);
   }
   
   .ls-hud-value {
@@ -119,9 +119,9 @@
     flex-shrink: 0;
   }
   
-  .diff-dot.easy   { background: #27ae60; }
+  .diff-dot.easy   { background: var(--game-success); }
   .diff-dot.medium { background: var(--accent); }
-  .diff-dot.hard   { background: #e74c3c; }
+  .diff-dot.hard   { background: var(--game-danger); }
   
   .ls-btn-quit {
     margin-left: auto;
@@ -171,7 +171,7 @@
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: rgba(255,255,255,0.45);
+    color: var(--game-muted);
     margin: 0;
   }
   
@@ -196,7 +196,7 @@
   
   .ls-ref-name {
     font-size: 0.78rem;
-    color: rgba(255,255,255,0.6);
+    color: var(--game-muted);
     text-align: center;
     max-width: 130px;
     margin: 0;
@@ -212,7 +212,7 @@
     /* board size scales with difficulty */
     width:  calc(var(--cols) * 110px);
     height: calc(var(--rows) * 110px);
-    background: rgba(255,255,255,0.06);
+    background: rgba(var(--game-text-rgb), 0.06);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 3px;
@@ -224,7 +224,7 @@
   .ls-piece {
     border-radius: 8px;
     cursor: grab;
-    border: 1px solid rgba(255,255,255,0.08);
+    border: 1px solid rgba(var(--game-text-rgb), 0.08);
     transition: transform 0.15s, box-shadow 0.15s, border-color 0.2s, opacity 0.2s;
     user-select: none;
     -webkit-user-select: none;
@@ -251,8 +251,8 @@
   }
   
   .ls-piece.in-place {
-    border-color: rgba(39,174,96,0.6);
-    box-shadow: inset 0 0 0 2px rgba(39,174,96,0.35);
+    border-color: rgba(var(--game-success-rgb),0.6);
+    box-shadow: inset 0 0 0 2px rgba(var(--game-success-rgb),0.35);
   }
   
   /* ─── Result screen ──────────────────── */
@@ -318,7 +318,7 @@
   
   .ls-stat-lbl {
     font-size: 0.68rem;
-    color: rgba(255,255,255,0.5);
+    color: var(--game-muted);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     margin-top: 4px;

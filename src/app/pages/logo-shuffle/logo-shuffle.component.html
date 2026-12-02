@@ -4,7 +4,7 @@
   
       <!-- ══════ LOADING ══════ -->
       <div *ngIf="clubs.length === 0" class="ls-center">
-        <p class="text-white">Loading clubs…</p>
+        <p class="text-[var(--game-text)]">Loading clubs…</p>
       </div>
   
       <!-- ══════ HOME ══════ -->
@@ -13,7 +13,7 @@
   
           <div class="game-home-icon"><i class="fas fa-puzzle-piece" aria-hidden="true"></i></div>
           <h2 class="game-title text-center">Logo Shuffle</h2>
-          <p class="text-silver-300 text-center">
+          <p class="text-[var(--game-muted)] text-center">
             Drag and drop the pieces to reconstruct the football club logo.<br>
             Choose your difficulty:
           </p>
@@ -113,7 +113,7 @@
           <div class="ls-solved-logo-wrap rounded-2xl">
             <img [src]="currentClub.club_logo" [alt]="currentClub.club_name" class="ls-solved-logo" />
           </div>
-          <p class="ls-solved-name text-white text-center">{{ currentClub.club_name }}</p>
+          <p class="ls-solved-name text-[var(--game-text)] text-center">{{ currentClub.club_name }}</p>
   
           <div class="ls-solved-stats">
             <div class="ls-stat">

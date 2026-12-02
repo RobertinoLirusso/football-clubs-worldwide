@@ -6,7 +6,7 @@
       <div class="cl-card game-panel text-center">
         <div class="game-home-icon"><i class="fas fa-futbol" aria-hidden="true"></i></div>
         <h2 class="game-title text-center">UEFA Europa League 2026-27</h2>
-        <p class="text-silver-300 text-center">
+        <p class="text-[var(--game-muted)] text-center">
           Survive the Qualifying Round (if needed), then battle through the<br>
           <strong class="accent">36-team league phase</strong> on the road to the final.
         </p>
@@ -26,7 +26,7 @@
 
     <!-- ══════ SELECT ══════ -->
     <div *ngIf="phase === 'select'" class="cl-select-wrap">
-      <h3 class="text-white text-center">Choose your club</h3>
+      <h3 class="text-[var(--game-text)] text-center">Choose your club</h3>
       <input class="cl-search tw-input rounded-2xl" type="text"
              placeholder="🔍  Search club…" [(ngModel)]="searchQuery" />
 
@@ -58,8 +58,8 @@
         <div class="cl-selected-preview">
           <img *ngIf="playerTeam.logo" [src]="playerTeam.logo" [alt]="playerTeam.name" class="cl-preview-logo" />
           <div>
-            <div class="text-white cl-preview-name">{{ playerTeam.name }}</div>
-            <div class="text-silver-300 cl-preview-sub">
+            <div class="text-[var(--game-text)] cl-preview-name">{{ playerTeam.name }}</div>
+            <div class="text-[var(--game-muted)] cl-preview-sub">
               Pot {{ playerTeam.pot }} · {{ playerTeam.country }} ·
               ATK {{ playerTeam.attack }} DEF {{ playerTeam.defense }}
             </div>
@@ -281,7 +281,7 @@
           🎯 Won on penalties: {{ tiePenalties.team1Score }}–{{ tiePenalties.team2Score }}
         </div>
       </div>
-      <p class="text-silver-300 text-center">You're through to the league phase! 🎉</p>
+      <p class="text-[var(--game-muted)] text-center">You're through to the league phase! 🎉</p>
       <div class="text-center mt-4">
         <button class="cl-btn-primary tw-button rounded-md" (click)="continueQualifyingRoundResult()">League Phase →</button>
       </div>
@@ -362,7 +362,7 @@
 
     <!-- ══════ LEAGUE PHASE FINAL STANDINGS ══════ -->
     <div *ngIf="phase === 'league_standings'" class="cl-standings-wrap">
-      <h3 class="text-white text-center">League Phase Complete</h3>
+      <h3 class="text-[var(--game-text)] text-center">League Phase Complete</h3>
 
       <div class="cl-advance-banner"
            [class.advance]="playerQualStatus === 'direct'"
@@ -466,7 +466,7 @@
         </div>
       </div>
 
-      <p class="text-silver-300 text-center">You're through to the Round of 16! 🎉</p>
+      <p class="text-[var(--game-muted)] text-center">You're through to the Round of 16! 🎉</p>
 
       <ng-container *ngIf="fullBracket.length > 0" [ngTemplateOutlet]="bracketTpl"></ng-container>
 
@@ -527,9 +527,9 @@
     <div *ngIf="phase === 'eliminated'" class="cl-center">
       <div class="cl-card tw-card rounded-2xl p-6 cl-result-card lost">
         <div class="cl-result-icon">💀</div>
-        <h2 class="text-white text-center">Eliminated!</h2>
-        <p class="text-silver-300 text-center">
-          <strong class="text-white">{{ playerTeam?.name }}</strong>'s Europa League run ends here.
+        <h2 class="text-[var(--game-text)] text-center">Eliminated!</h2>
+        <p class="text-[var(--game-muted)] text-center">
+          <strong class="text-[var(--game-text)]">{{ playerTeam?.name }}</strong>'s Europa League run ends here.
         </p>
         <div class="cl-final-score-recap" *ngIf="isFinalRound && currentKnockoutMatch">
           <span>{{ currentKnockoutMatch.home.name }} {{ scoreLabel(currentKnockoutMatch) }} {{ currentKnockoutMatch.away.name }}</span>
@@ -548,11 +548,11 @@
     <div *ngIf="phase === 'champion'" class="cl-center">
       <div class="cl-card tw-card rounded-2xl p-6 cl-result-card won">
         <div class="cl-result-icon">🏆</div>
-        <h2 class="text-white text-center">Europa League Champions!</h2>
+        <h2 class="text-[var(--game-text)] text-center">Europa League Champions!</h2>
         <div class="cl-champion-logo" *ngIf="playerTeam?.logo as championLogo">
           <img [src]="championLogo" [alt]="playerTeam!.name" />
         </div>
-        <p class="text-silver-300 text-center">
+        <p class="text-[var(--game-muted)] text-center">
           <strong class="accent">{{ playerTeam?.name }}</strong>
           lifts the trophy at the {{ FINAL_INFO.venue }}, {{ FINAL_INFO.city }}! 🎉
         </p>

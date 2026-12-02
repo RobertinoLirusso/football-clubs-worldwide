@@ -8,11 +8,35 @@
   --font-brand: "Montserrat", system-ui, sans-serif;
   --page-background: #dfe2e8;
   --page-foreground: #111;
+  --game-background: #eef0f4;
+  --game-surface: #ffffff;
+  --game-surface-raised: #f3f4f6;
+  --game-border: #c5cad3;
+  --game-text: #15181e;
+  --game-text-rgb: 21, 24, 30;
+  --game-muted: #545d69;
+  --game-accent: #59616d;
+  --game-accent-rgb: 89, 97, 109;
+  --game-success: #19743b;
+  --game-success-rgb: 25, 116, 59;
+  --game-danger: #b42318;
+  --game-danger-rgb: 180, 35, 24;
+  --game-button-bg: #171a20;
+  --game-button-text: #ffffff;
+  --game-button-hover-bg: #343a44;
+  --game-panel-shadow: 0 8px 24px rgba(17, 24, 39, 0.1);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --page-background: #07080b;
+  --page-foreground: #f1f3f6;
   --game-background: #07080b;
   --game-surface: #0d1015;
   --game-surface-raised: #141820;
   --game-border: #3c4350;
   --game-text: #f3f4f6;
+  --game-text-rgb: 243, 244, 246;
   --game-muted: #a7b0bd;
   --game-accent: #bfc3ca;
   --game-accent-rgb: 191, 195, 202;
@@ -23,11 +47,7 @@
   --game-button-bg: #f3f4f6;
   --game-button-text: #0b0d12;
   --game-button-hover-bg: #dfe2e8;
-}
-
-html[data-theme='dark'] {
-  --page-background: #07080b;
-  --page-foreground: #f1f3f6;
+  --game-panel-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
 @layer components {
@@ -78,7 +98,7 @@ html[data-theme='dark'] {
     border-color: var(--game-border);
     background: var(--game-surface);
     color: var(--game-text);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    box-shadow: var(--game-panel-shadow);
   }
 
   .game-panel-compact {
@@ -145,6 +165,7 @@ html[data-theme='dark'] {
   }
 
   html {
+    color-scheme: light;
     scroll-behavior: smooth;
     background: var(--page-background);
   }

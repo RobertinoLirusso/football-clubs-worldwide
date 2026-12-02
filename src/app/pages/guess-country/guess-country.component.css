@@ -50,7 +50,7 @@
   
   .gc-phase-arrow {
     text-align: center;
-    color: rgba(255,255,255,0.3);
+    color: rgba(var(--game-text-rgb), 0.3);
     font-size: 1.1rem;
     line-height: 1;
   }
@@ -119,7 +119,7 @@
     font-size: 1.1rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #fff;
+    color: var(--game-text);
     margin-top: -6px;
   }
   
@@ -190,12 +190,12 @@
   
   .gc-option.correct {
     border-color: var(--correct) !important;
-    background: rgba(46, 204, 113, 0.15) !important;
+    background: rgba(var(--game-success-rgb), 0.15) !important;
   }
   
   .gc-option.wrong {
     border-color: var(--wrong) !important;
-    background: rgba(231, 76, 60, 0.15) !important;
+    background: rgba(var(--game-danger-rgb), 0.15) !important;
   }
   
   .gc-option.dimmed {
@@ -208,7 +208,7 @@
     width: 80px;
     height: 54px;
     border-radius: 6px;
-    border: 1px solid rgba(255,255,255,0.15);
+    border: 1px solid var(--game-border);
     background-size: cover;
     display: block;
     flex-shrink: 0;
