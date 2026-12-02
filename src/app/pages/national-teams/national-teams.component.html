@@ -321,17 +321,33 @@
             <div class="team-crest"
                  (pointermove)="onCrestMove($event)"
                  (pointerleave)="onCrestLeave($event)">
-              <img *ngIf="!failedLogos.has(selectedTeam.club_name)"
+              <span *ngIf="showCountryFlagInModal"
+                    class="fi fis team-crest-flag"
+                    [ngClass]="'fi-' + getCountryCode(displayName(selectedTeam))"
+                    role="img"
+                    [attr.aria-label]="displayName(selectedTeam) + ' flag'"></span>
+
+              <img *ngIf="!showCountryFlagInModal && !failedLogos.has(selectedTeam.club_name)"
                    [src]="selectedTeam.club_logo"
                    [alt]="displayName(selectedTeam)"
                    (error)="onLogoError(selectedTeam)">
 
-              <div class="crest-fallback" *ngIf="failedLogos.has(selectedTeam.club_name)">
+              <div class="crest-fallback"
+                   *ngIf="!showCountryFlagInModal && failedLogos.has(selectedTeam.club_name)">
                 <i class="fa-solid fa-shield-halved"></i>
               </div>
 
-              <span class="crest-glare" aria-hidden="true"></span>
+              <span class="crest-glare" *ngIf="!showCountryFlagInModal" aria-hidden="true"></span>
             </div>
+
+            <button type="button"
+                    class="team-action team-flag-toggle"
+                    [class.active]="showCountryFlagInModal"
+                    [attr.aria-pressed]="showCountryFlagInModal"
+                    (click)="showCountryFlagInModal = !showCountryFlagInModal">
+              <i class="fa fa-flag" aria-hidden="true"></i>
+              {{ showCountryFlagInModal ? 'Show team logo' : 'Show country flag' }}
+            </button>
 
             <div class="logo-download" *ngIf="!failedLogos.has(selectedTeam.club_name)">
               <button type="button"

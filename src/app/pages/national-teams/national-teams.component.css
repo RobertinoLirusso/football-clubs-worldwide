@@ -2,6 +2,11 @@
   flex-grow: 1;
 }
 
+.fi {
+  border-radius: 4px;
+  overflow: hidden;
+}
+
 :host {
   display: block;
   overflow-x: clip; /* evita scroll horizontal durante la animación de página */
@@ -1043,6 +1048,15 @@ footer p {
   animation: crestFloat 4s ease-in-out infinite;
 }
 
+.team-crest .team-crest-flag {
+  display: block;
+  width: min(100%, 182px);
+  height: min(100%, 182px);
+  border-radius: 12px;
+  box-shadow: 0 6px 12px rgba(80, 90, 110, 0.3);
+  transform: translateZ(40px);
+}
+
 @keyframes crestFloat {
   0%, 100% { transform: translateZ(40px) translateY(0); }
   50%      { transform: translateZ(40px) translateY(-6px); }
@@ -1260,6 +1274,17 @@ footer p {
   background:
     linear-gradient(#fff, #fff) padding-box,
     linear-gradient(160deg, #bdc3c7, #e1e6ed 50%, #eceef2 100%) border-box;
+  color: #000;
+}
+
+.team-flag-toggle.active {
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(160deg, #bdc3c7, #e1e6ed 50%, #eceef2 100%) border-box;
+  color: #000;
+}
+
+.team-flag-toggle.active i {
   color: #000;
 }
 
@@ -2010,6 +2035,17 @@ footer p {
   background:
     linear-gradient(#f3f4f6, #f3f4f6) padding-box,
     linear-gradient(160deg, #ffffff, #bfc3ca 50%, #e4e6ea 100%) border-box;
+  color: #0b0d12;
+}
+
+:host-context([data-theme='dark']) .team-flag-toggle.active {
+  background:
+    linear-gradient(#f3f4f6, #f3f4f6) padding-box,
+    linear-gradient(160deg, #ffffff, #bfc3ca 50%, #e4e6ea 100%) border-box;
+  color: #0b0d12;
+}
+
+:host-context([data-theme='dark']) .team-flag-toggle.active i {
   color: #0b0d12;
 }
 

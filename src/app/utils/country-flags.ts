@@ -55,7 +55,7 @@ export const COUNTRY_FLAG_MAP: { [key: string]: string } = {
   'curaçao': 'cw',
   'cyprus': 'cy',
   'czech republic': 'cz',
-  'czechoslovakia ': 'cz',
+  'czechoslovakia': 'cz',
   'denmark': 'dk',
   'djibouti': 'dj',
   'dominica': 'dm',

@@ -18,6 +18,7 @@ export class NationalTeamsComponent implements OnInit {
   zoomedTeam: any = null;
   continents: string[] = [];
   hoveredTeam: string | null = null;
+  showCountryFlagInModal = false;
 
   // Claves en minúscula, sin "(Defunct)". Agregá acá los próximos campeones.
   private readonly worldChampions: Record<string, number[]> = {
@@ -443,10 +444,12 @@ export class NationalTeamsComponent implements OnInit {
 
   openModal(index: number): void {
     this.selectedTeam = this.allFilteredTeams[index];
+    this.showCountryFlagInModal = false;
   }
 
   closeModal(): void {
     this.selectedTeam = null;
+    this.showCountryFlagInModal = false;
     this.logoDownloadMsg = '';
   }
 
@@ -765,7 +768,7 @@ export class NationalTeamsComponent implements OnInit {
   // ============================================================
 
   getCountryCode(countryName: string): string {
-    const country = countryName.toLowerCase();
+    const country = countryName.trim().toLowerCase();
     return COUNTRY_FLAG_MAP[country] || 'xx';
   }
 
