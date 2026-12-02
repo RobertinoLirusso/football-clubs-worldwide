@@ -120,9 +120,6 @@
   --c-close-hover-bg: #23272a;
   --c-close-hover-fg: #fff;
 
-  --c-crest-fail-bg: linear-gradient(#fff, #fff);
-  --c-crest-fail-border: linear-gradient(160deg, #dbe4ea, #bfc3ca 30%, #f3f4f6 60%, #d4d6da 100%);
-  --c-crest-fallback-fg: #aab0b9;
   --c-tag-legend-bg: #000;
   --c-tag-legend-ring: #bfc3ca;
   --c-tag-legend-icon: #eff2f6;
@@ -337,9 +334,6 @@
   --c-close-hover-bg: #f3f4f6;
   --c-close-hover-fg: #0b0d12;
 
-  --c-crest-fail-bg: linear-gradient(#181c24, #181c24);
-  --c-crest-fail-border: linear-gradient(160deg, #3c4350, #687385 50%, #323844 100%);
-  --c-crest-fallback-fg: #6b7280;
   --c-tag-legend-bg: #1b2029;
   --c-tag-legend-ring: #c4ccd8;
   --c-tag-legend-icon: #dbe4ea;
@@ -1100,7 +1094,7 @@ footer p {
 }
 
 #clubModal .club-modal {
-  max-width: 760px;
+  max-width: 960px;
   margin: auto;
   border: 2px solid transparent;
   border-radius: 20px;
@@ -1145,13 +1139,10 @@ footer p {
 }
 
 .club-modal-body {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  padding: 48px 36px 32px;
+  padding: 18px 32px 28px;
+  border-top: 1px solid var(--c-card-border);
 }
 
-.club-crest,
 .zoom-stage {
   display: flex;
   align-items: center;
@@ -1167,39 +1158,6 @@ footer p {
     0 10px 26px rgba(0, 0, 0, 0.35);
 }
 
-.club-crest {
-  flex: 0 0 auto;
-  width: 230px;
-  height: 230px;
-  --rx: 0deg;
-  --ry: 0deg;
-  --mx: 50%;
-  --my: 50%;
-  position: relative;
-  transform-style: preserve-3d;
-  transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.18s ease-out, box-shadow 0.3s ease;
-  will-change: transform;
-}
-
-.club-crest img {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  filter:
-    drop-shadow(0 0 8px rgba(255, 255, 255, 0.9))
-    drop-shadow(0 0 18px rgba(220, 228, 238, 0.6))
-    drop-shadow(0 6px 16px rgba(130, 140, 155, 0.28));
-  transform: translateZ(40px);
-  animation: crestFloat 4s ease-in-out infinite;
-}
-
-.club-crest.failed {
-  background: var(--c-crest-fail-bg) padding-box, var(--c-crest-fail-border) border-box;
-}
-
-:host-context([data-theme='dark']) .club-crest,
 :host-context([data-theme='dark']) .zoom-stage {
   background:
     radial-gradient(circle at 50% 46%, #313743 0%, #242933 68%, #1a1e26 100%) padding-box,
@@ -1210,28 +1168,30 @@ footer p {
     0 12px 28px rgba(0, 0, 0, 0.65);
 }
 
-:host-context([data-theme='dark']) .club-crest img {
-  filter:
-    drop-shadow(0 0 4px rgba(255, 255, 255, 0.35))
-    drop-shadow(0 0 12px rgba(205, 215, 230, 0.2))
-    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.6));
-}
-
-.crest-fallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  border-radius: 12px;
-  font-size: 84px;
-  color: var(--c-crest-fallback-fg);
-}
-
 .club-info {
-  flex: 1 1 auto;
+  width: 100%;
   min-width: 0;
   text-align: left;
+}
+
+.club-modal-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.club-modal-tools .club-tags {
+  margin-bottom: 0;
+}
+
+.club-modal-tools .logo-download {
+  width: 230px;
+  flex: 0 0 230px;
+}
+
+.club-modal-tools .logo-dl-btn {
+  width: 100%;
 }
 
 .club-tags {
@@ -1299,7 +1259,7 @@ footer p {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  margin: 20px 0 14px;
+  margin: 14px 0 8px;
 }
 
 .club-action {
@@ -2096,15 +2056,7 @@ footer p {
   }
 
   .club-modal-body {
-    flex-direction: column;
-    gap: 20px;
-    padding: 56px 20px 24px;
-  }
-
-  .club-crest {
-    width: 180px;
-    height: 180px;
-    padding: 16px;
+    padding: 14px 16px 20px;
   }
 
   .club-info {
@@ -2112,14 +2064,19 @@ footer p {
     text-align: center;
   }
 
+  .club-modal-tools {
+    flex-direction: column;
+    gap: 10px;
+  }
+
   .club-tags,
   .club-location {
     justify-content: center;
   }
 
-  .club-info .modal-title {
-    font-size: 1.35rem;
-    text-align: center;
+  .club-modal-tools .logo-download {
+    width: 100%;
+    flex: 0 0 auto;
   }
 
   .card.is-dragging {
@@ -2243,65 +2200,6 @@ footer p {
 }
 
 /* ============================================================
-   ESCUDO DEL MODAL: INCLINACIÓN 3D + REFLEJO + FLOTACIÓN
-   ============================================================ */
-
-.club-crest:hover {
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 1),
-    0 0 18px rgba(200, 212, 228, 0.7),
-    0 14px 30px rgba(100, 110, 125, 0.35);
-}
-
-:host-context([data-theme='dark']) .club-crest:hover {
-  box-shadow:
-    0 0 0 1px rgba(207, 214, 224, 0.4),
-    0 0 20px rgba(191, 195, 202, 0.2),
-    0 16px 34px rgba(0, 0, 0, 0.72);
-}
-
-@keyframes crestFloat {
-  0%, 100% { transform: translateZ(40px) translateY(0); }
-  50%      { transform: translateZ(40px) translateY(-6px); }
-}
-
-.crest-glare {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  border-radius: 14px;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    circle at var(--mx) var(--my),
-    rgba(255, 255, 255, 0.75) 0%,
-    rgba(255, 255, 255, 0.25) 30%,
-    rgba(255, 255, 255, 0) 60%
-  );
-  transition: opacity 0.25s ease;
-}
-
-.club-crest:hover .crest-glare {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .club-crest {
-    transform: none;
-    transition: none;
-  }
-
-  .club-crest img {
-    animation: none;
-    transform: none;
-  }
-
-  .crest-glare {
-    display: none;
-  }
-}
-
-/* ============================================================
    BRILLO QUE RECORRE EL ESCUDO
    ============================================================ */
 
@@ -2353,15 +2251,6 @@ footer p {
 /* ============================================================
    DESCARGA DEL LOGO
    ============================================================ */
-
-.club-crest-col {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
-  width: 230px;
-}
 
 .logo-dl-btn {
   display: flex;
@@ -2449,12 +2338,6 @@ footer p {
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--c-muted-fg);
-}
-
-@media screen and (max-width: 600px) {
-  .club-crest-col {
-    width: 180px;
-  }
 }
 
 /* ============================================================

@@ -261,3 +261,10 @@ export const COUNTRY_FLAG_MAP: { [key: string]: string } = {
   'macau': 'mo',
   'reunion': 're'
 };
+
+export function countryFlagCode(value: string): string {
+  const country = value.includes(',')
+    ? value.split(',')[1]?.trim().toLowerCase() ?? ''
+    : value.trim().toLowerCase();
+  return COUNTRY_FLAG_MAP[country] || 'un';
+}

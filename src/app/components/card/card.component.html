@@ -465,22 +465,29 @@
       <i class="fa fa-times"></i>
     </button>
 
-    <div class="club-modal-body">
-      <div class="club-crest-col">
-        <div class="club-crest"
-             (pointermove)="onCrestMove($event)"
-             (pointerleave)="onCrestLeave($event)">
-          <img *ngIf="!failedLogos.has(selectedClub.club_name)"
-               [src]="selectedClub.club_logo"
-               [alt]="displayName(selectedClub)"
-               (error)="onLogoError(selectedClub)">
-          <div class="crest-fallback" *ngIf="failedLogos.has(selectedClub.club_name)">
-            <i class="fa fa-shield"></i>
-          </div>
-          <span class="crest-glare" aria-hidden="true"></span>
-        </div>
+    <app-club-carousel
+      [clubs]="modalCarouselItems"
+      [selectedClub]="selectedClub"
+      [position]="modalCarouselPosition"
+      [canNavigate]="canNavigateClubModal"
+      (clubSelected)="selectModalClub($event)"
+      (previous)="navigateClubModal(-1)"
+      (next)="navigateClubModal(1)">
+    </app-club-carousel>
 
-        <div class="logo-download" *ngIf="!failedLogos.has(selectedClub.club_name)">
+    <div class="club-modal-body">
+      <div class="club-info">
+        <div class="club-modal-tools">
+          <div class="club-tags" *ngIf="isLegend(selectedClub) || isDefunct(selectedClub)">
+            <span class="club-tag legend" *ngIf="isLegend(selectedClub)">
+              <i class="fa fa-star"></i> Legend
+            </span>
+            <span class="club-tag defunct" *ngIf="isDefunct(selectedClub)">
+              <i class="fa fa-hourglass-end"></i> Defunct
+            </span>
+          </div>
+
+          <div class="logo-download" *ngIf="!failedLogos.has(selectedClub.club_name)">
           <button type="button"
                   class="logo-dl-btn"
                   (click)="downloadLogoPng(selectedClub)"
@@ -494,25 +501,8 @@
             </span>
           </button>
           <p class="logo-dl-msg" *ngIf="logoDownloadMsg" role="status">{{ logoDownloadMsg }}</p>
+          </div>
         </div>
-      </div>
-
-      <div class="club-info">
-        <div class="club-tags" *ngIf="isLegend(selectedClub) || isDefunct(selectedClub)">
-          <span class="club-tag legend" *ngIf="isLegend(selectedClub)">
-            <i class="fa fa-star"></i> Legend
-          </span>
-          <span class="club-tag defunct" *ngIf="isDefunct(selectedClub)">
-            <i class="fa fa-hourglass-end"></i> Defunct
-          </span>
-        </div>
-
-        <h2 class="modal-title">{{ displayName(selectedClub) }}</h2>
-
-        <p class="club-location">
-          <span class="fi" [ngClass]="'fi-' + getCountryCode(selectedClub.city_country)"></span>
-          {{ selectedClub.city_country }}
-        </p>
 
         <div class="club-actions">
           <a class="club-action" [href]="selectedClub.wiki_url" target="_blank" rel="noopener">

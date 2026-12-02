@@ -1,0 +1,97 @@
+<section class="club-carousel" aria-label="Choose a club">
+  <header class="club-carousel-heading">
+    <h3>Choose a club</h3>
+    <span aria-live="polite">{{ position }}</span>
+  </header>
+
+  <div class="club-carousel-controls"
+       role="group"
+       aria-label="Club carousel">
+    <div class="club-carousel-track"
+         [class.five-items]="clubs.length === 5"
+         aria-label="Club selector. Scroll to move between clubs."
+         (wheel)="onWheel($event)">
+      <button *ngFor="let club of clubs; trackBy: trackByClub"
+              type="button"
+              class="club-carousel-item"
+              [class.active]="selectedClub?.club_name === club.club_name"
+              [attr.aria-current]="selectedClub?.club_name === club.club_name ? 'true' : null"
+              [attr.aria-pressed]="selectedClub?.club_name === club.club_name"
+              [attr.aria-label]="'Select ' + displayName(club)"
+              (click)="clubSelected.emit(club)">
+        <ng-container *ngIf="selectedClub?.club_name === club.club_name; else collapsedClub">
+          <span class="club-carousel-selected-heading">
+            <img *ngIf="club.club_logo && !failedLogos.has(club.club_name)"
+                 class="club-carousel-row-logo"
+                 [src]="club.club_logo"
+                 alt=""
+                 loading="lazy"
+                 (error)="onLogoError(club)">
+            <span class="club-carousel-logo-fallback"
+                  *ngIf="!club.club_logo || failedLogos.has(club.club_name)">
+              <i class="fa fa-shield" aria-hidden="true"></i>
+            </span>
+            <span class="club-carousel-name">{{ displayName(club) }}</span>
+            <i class="fa fa-chevron-up" aria-hidden="true"></i>
+          </span>
+
+          <span class="club-carousel-expanded">
+            <span class="club-carousel-expanded-crest"
+                  (pointermove)="onCrestPointerMove($event)"
+                  (pointerleave)="onCrestPointerLeave($event)">
+              <img *ngIf="club.club_logo && !failedLogos.has(club.club_name)"
+                   class="club-carousel-expanded-logo"
+                   [src]="club.club_logo"
+                   alt=""
+                   loading="lazy"
+                   (error)="onLogoError(club)">
+              <span class="club-carousel-logo-fallback"
+                    *ngIf="!club.club_logo || failedLogos.has(club.club_name)">
+                <i class="fa fa-shield" aria-hidden="true"></i>
+              </span>
+              <span class="club-carousel-crest-glare" aria-hidden="true"></span>
+            </span>
+            <span class="club-carousel-expanded-location">
+              <span class="fi" [ngClass]="'fi-' + countryCode(club.city_country)" aria-hidden="true"></span>
+              <span>{{ club.city_country }}</span>
+            </span>
+          </span>
+        </ng-container>
+
+        <ng-template #collapsedClub>
+          <span class="club-carousel-collapsed">
+            <img *ngIf="club.club_logo && !failedLogos.has(club.club_name)"
+                 class="club-carousel-row-logo"
+                 [src]="club.club_logo"
+                 alt=""
+                 loading="lazy"
+                 (error)="onLogoError(club)">
+            <span class="club-carousel-logo-fallback"
+                  *ngIf="!club.club_logo || failedLogos.has(club.club_name)">
+              <i class="fa fa-shield" aria-hidden="true"></i>
+            </span>
+            <span class="club-carousel-name">{{ displayName(club) }}</span>
+            <i class="fa fa-chevron-right" aria-hidden="true"></i>
+          </span>
+        </ng-template>
+      </button>
+    </div>
+
+    <div class="club-carousel-arrows">
+      <button type="button"
+              class="club-carousel-nav"
+              (click)="previous.emit()"
+              [disabled]="!canNavigate"
+              aria-label="Previous club">
+        <i class="fa fa-chevron-up" aria-hidden="true"></i>
+      </button>
+      <button type="button"
+              class="club-carousel-nav"
+              (click)="next.emit()"
+              [disabled]="!canNavigate"
+              aria-label="Next club">
+        <i class="fa fa-chevron-down" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</section>

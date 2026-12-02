@@ -3,16 +3,24 @@ import { Component, OnInit, HostListener, ViewChild, ElementRef } from '@angular
 import { FormsModule } from '@angular/forms';
 import { NgxImageZoomModule } from 'ngx-image-zoom';
 import { ClubService } from '../../services/club.service';
-import { COUNTRY_FLAG_MAP } from '../../utils/country-flags';
+import { countryFlagCode } from '../../utils/country-flags';
 import { ClubColorAnalysisService } from './club-color-analysis.service';
 import { ClubLogoProcessingService } from './club-logo-processing.service';
+import { ClubCarouselComponent } from './club-carousel.component';
 import { ClubWallpaperComponent } from './club-wallpaper.component';
 import { ClubRouletteComponent } from './club-roulette.component';
 
 @Component({
   selector: 'app-card',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgxImageZoomModule, ClubWallpaperComponent, ClubRouletteComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    NgxImageZoomModule,
+    ClubCarouselComponent,
+    ClubWallpaperComponent,
+    ClubRouletteComponent,
+  ],
   templateUrl: './card.component.html',
   styleUrls: ['./card.component.css'],
 })
@@ -62,6 +70,7 @@ private logoMsgTimer: any;
 
   loadedLogos = new Set<string>();
   failedLogos = new Set<string>();
+  private modalClubPool: any[] = [];
 
   // Añadir estas propiedades
 filterResultCount: number | null = null;
@@ -218,6 +227,12 @@ set selectedCountries(v: string[]) { this._selectedCountries = v; this.resetPagi
   onKeyDown(e: KeyboardEvent): void {
     const tag = (e.target as HTMLElement)?.tagName;
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
+    if (this.selectedClub && !this.isWallpaperModalOpen && !this.isRouletteOpen &&
+      (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      this.navigateClubModal(e.key === 'ArrowDown' ? 1 : -1);
+      return;
+    }
     if (
       this.viewMode !== 'pages' ||
       this.selectedClub || this.selectedImage || this.isCountryModalOpen || this.isWallpaperModalOpen || this.isRouletteOpen
@@ -275,12 +290,59 @@ set selectedCountries(v: string[]) { this._selectedCountries = v; this.resetPagi
   }
 
   openModal(index: number): void {
-    this.selectedClub = this.allFilteredClubs[index];
+    this.modalClubPool = this.allFilteredClubs;
+    this.selectedClub = this.modalClubPool[index] ?? null;
   }
 
   closeModal(): void {
     this.logoDownloadMsg = '';
     this.selectedClub = null;
+    this.modalClubPool = [];
+  }
+
+  get modalCarouselItems(): any[] {
+    const clubs = this.modalClubPool;
+    if (!clubs.length) return [];
+
+    const selectedIndex = clubs.findIndex(club => club.club_name === this.selectedClub?.club_name);
+    const centerIndex = selectedIndex >= 0 ? selectedIndex : 0;
+    const visibleCount = Math.min(5, clubs.length);
+    const firstOffset = -Math.floor((visibleCount - 1) / 2);
+
+    return Array.from({ length: visibleCount }, (_, index) => {
+      const wrappedIndex = (centerIndex + firstOffset + index + clubs.length) % clubs.length;
+      return clubs[wrappedIndex];
+    });
+  }
+
+  get modalCarouselPosition(): string {
+    if (!this.modalClubPool.length) return '0 / 0';
+    const index = this.modalClubPool.findIndex(
+      club => club.club_name === this.selectedClub?.club_name
+    );
+    return `${Math.max(index, 0) + 1} / ${this.modalClubPool.length}`;
+  }
+
+  get canNavigateClubModal(): boolean {
+    return this.modalClubPool.length > 1;
+  }
+
+  selectModalClub(club: any): void {
+    if (!this.modalClubPool.some(item => item.club_name === club.club_name)) return;
+    this.selectedClub = club;
+    this.logoDownloadMsg = '';
+  }
+
+  navigateClubModal(direction: -1 | 1): void {
+    if (!this.selectedClub || !this.canNavigateClubModal) return;
+
+    const currentIndex = this.modalClubPool.findIndex(
+      club => club.club_name === this.selectedClub.club_name
+    );
+    const startIndex = currentIndex >= 0 ? currentIndex : 0;
+    const nextIndex =
+      (startIndex + direction + this.modalClubPool.length) % this.modalClubPool.length;
+    this.selectModalClub(this.modalClubPool[nextIndex]);
   }
 
   openWallpaperModal(): void {
@@ -304,6 +366,10 @@ set selectedCountries(v: string[]) { this._selectedCountries = v; this.resetPagi
   onRouletteOpenClub(club: any): void {
     this.isRouletteOpen = false;
     this.logoDownloadMsg = '';
+    this.modalClubPool = this.allFilteredClubs;
+    if (!this.modalClubPool.some(item => item.club_name === club.club_name)) {
+      this.modalClubPool = [club, ...this.modalClubPool];
+    }
     this.selectedClub = club;
   }
 
@@ -625,14 +691,7 @@ clearSearch(): void {
   }
 
   getCountryCode(value: string): string {
-    let country = value;
-    if (value.includes(',')) {
-      const parts = value.split(',');
-      country = parts.length > 1 ? parts[1].trim().toLowerCase() : '';
-    } else {
-      country = value.trim().toLowerCase();
-    }
-    return COUNTRY_FLAG_MAP[country] || 'un';
+    return countryFlagCode(value);
   }
 
   getCountryCount(country: string): number {
@@ -949,25 +1008,6 @@ clearAllFilters(): void {
   this.showFavoritesOnly = false;
   this.showDefunctOnly = false;
   this.isCountryModalOpen = false;
-}
-
-onCrestMove(e: PointerEvent): void {
-  if (e.pointerType !== 'mouse') return;
-  const el = e.currentTarget as HTMLElement;
-  const r = el.getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width;
-  const y = (e.clientY - r.top) / r.height;
-
-  el.style.setProperty('--ry', `${(x - 0.5) * 18}deg`);
-  el.style.setProperty('--rx', `${(0.5 - y) * 18}deg`);
-  el.style.setProperty('--mx', `${x * 100}%`);
-  el.style.setProperty('--my', `${y * 100}%`);
-}
-
-onCrestLeave(e: PointerEvent): void {
-  const el = e.currentTarget as HTMLElement;
-  el.style.setProperty('--rx', '0deg');
-  el.style.setProperty('--ry', '0deg');
 }
 
 async downloadLogoPng(club: any): Promise<void> {
