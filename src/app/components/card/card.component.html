@@ -466,31 +466,79 @@
     </button>
 
     <app-club-carousel
+      *ngIf="!isClubComparisonOpen"
       [clubs]="modalCarouselItems"
       [selectedClub]="selectedClub"
       [position]="modalCarouselPosition"
       [canNavigate]="canNavigateClubModal"
+      [comparisonClubs]="comparisonClubs"
+      [actionsTemplate]="clubCarouselActions"
       (clubSelected)="selectModalClub($event)"
       (previous)="navigateClubModal(-1)"
-      (next)="navigateClubModal(1)">
+      (next)="navigateClubModal(1)"
+      (toggleComparison)="toggleClubComparison($event)"
+      (compareRequested)="openClubComparison()">
     </app-club-carousel>
 
-    <div class="club-modal-body">
+    <section *ngIf="isClubComparisonOpen && comparisonClubs.length === 2"
+             class="club-comparison"
+             aria-labelledby="clubComparisonTitle">
+      <header class="club-comparison-header">
+        <h3 id="clubComparisonTitle">Club comparison</h3>
+        <button type="button" class="club-comparison-back" (click)="isClubComparisonOpen = false">
+          <i class="fa fa-arrow-left" aria-hidden="true"></i>
+          Back to clubs
+        </button>
+      </header>
+
+      <div class="club-comparison-board">
+        <article *ngFor="let club of comparisonClubs; let index = index"
+                 class="club-comparison-team"
+                 [attr.aria-label]="club.club_name">
+          <div class="club-comparison-crest">
+            <img *ngIf="club.club_logo && !failedLogos.has(club.club_name)"
+                 [src]="club.club_logo"
+                 [alt]="club.club_name + ' crest'"
+                 loading="lazy"
+                 (error)="onLogoError(club)">
+            <i *ngIf="!club.club_logo || failedLogos.has(club.club_name)"
+               class="fa fa-shield"
+               aria-hidden="true"></i>
+          </div>
+          <h4>{{ club.club_name }}</h4>
+          <p class="club-comparison-location">
+            <i class="fa fa-location-dot" aria-hidden="true"></i>
+            {{ club.city_country }}
+          </p>
+          <button type="button"
+                  class="club-comparison-remove"
+                  [attr.aria-label]="'Remove ' + club.club_name + ' from comparison'"
+                  (click)="removeClubFromComparison(club)">
+            <i class="fa fa-times" aria-hidden="true"></i>
+            Remove
+          </button>
+        </article>
+        <span class="club-comparison-vs" aria-hidden="true">VS</span>
+      </div>
+      <p class="club-comparison-note">Club details shown side by side from the available directory data.</p>
+    </section>
+
+    <ng-template #clubCarouselActions let-club>
       <div class="club-info">
         <div class="club-modal-tools">
-          <div class="club-tags" *ngIf="isLegend(selectedClub) || isDefunct(selectedClub)">
-            <span class="club-tag legend" *ngIf="isLegend(selectedClub)">
+          <div class="club-tags" *ngIf="isLegend(club) || isDefunct(club)">
+            <span class="club-tag legend" *ngIf="isLegend(club)">
               <i class="fa fa-star"></i> Legend
             </span>
-            <span class="club-tag defunct" *ngIf="isDefunct(selectedClub)">
+            <span class="club-tag defunct" *ngIf="isDefunct(club)">
               <i class="fa fa-hourglass-end"></i> Defunct
             </span>
           </div>
 
-          <div class="logo-download" *ngIf="!failedLogos.has(selectedClub.club_name)">
+          <div class="logo-download" *ngIf="!failedLogos.has(club.club_name)">
           <button type="button"
                   class="logo-dl-btn"
-                  (click)="downloadLogoPng(selectedClub)"
+                  (click)="downloadLogoPng(club)"
                   [disabled]="isDownloadingLogo">
             <span class="dl-icon">
               <i class="fa" [ngClass]="isDownloadingLogo ? 'fa-spinner fa-spin' : 'fa-download'"></i>
@@ -505,13 +553,13 @@
         </div>
 
         <div class="club-actions">
-          <a class="club-action" [href]="selectedClub.wiki_url" target="_blank" rel="noopener">
+          <a class="club-action" [href]="club.wiki_url" target="_blank" rel="noopener">
             <i class="fa-brands fa-wikipedia-w"></i> Wikipedia
           </a>
-          <a class="club-action" [href]="getGoogleNewsUrl(selectedClub)" target="_blank" rel="noopener">
+          <a class="club-action" [href]="getGoogleNewsUrl(club)" target="_blank" rel="noopener">
             <i class="fa-brands fa-google"></i> Google
           </a>
-          <a class="club-action" [href]="getYouTubeUrl(selectedClub)" target="_blank" rel="noopener">
+          <a class="club-action" [href]="getYouTubeUrl(club)" target="_blank" rel="noopener">
             <i class="fa-brands fa-youtube"></i> YouTube
           </a>
           <button type="button" class="club-action" (click)="openWallpaperModal()">
@@ -519,19 +567,19 @@
           </button>
           <button type="button"
                   class="club-action club-fav"
-                  [class.active]="isFavorite(selectedClub)"
-                  [attr.aria-pressed]="isFavorite(selectedClub)"
-                  (click)="toggleFavorite(selectedClub, $event)">
+                  [class.active]="isFavorite(club)"
+                  [attr.aria-pressed]="isFavorite(club)"
+                  (click)="toggleFavorite(club, $event)">
             <i class="fa-solid fa-heart"></i>
-            {{ isFavorite(selectedClub) ? 'In favorites' : 'Add to favorites' }}
+            {{ isFavorite(club) ? 'In favorites' : 'Add to favorites' }}
           </button>
         </div>
 
-        <a class="club-share" [href]="getTwitterShareUrl(selectedClub)" target="_blank" rel="noopener">
+        <a class="club-share" [href]="getTwitterShareUrl(club)" target="_blank" rel="noopener">
           <i class="fa-brands fa-x-twitter"></i> Share on X
         </a>
       </div>
-    </div>
+    </ng-template>
   </div>
 </div>
 

@@ -391,13 +391,13 @@ export class ClubRouletteComponent implements OnChanges, OnDestroy {
       const gain = ctx.createGain();
       const t = ctx.currentTime;
 
-      osc.type = 'triangle';
-      const baseFreq = 460 + remainingRatio * 180;
+      osc.type = 'sine';
+      const baseFreq = 720 + remainingRatio * 320;
       osc.frequency.setValueAtTime(baseFreq, t);
-      osc.frequency.exponentialRampToValueAtTime(160, t + 0.025);
+      osc.frequency.exponentialRampToValueAtTime(640, t + 0.018);
 
-      gain.gain.setValueAtTime(0.055, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+      gain.gain.setValueAtTime(0.032, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.022);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -414,25 +414,25 @@ export class ClubRouletteComponent implements OnChanges, OnDestroy {
     if (!ctx) return;
 
     try {
-      const notes = [523.25, 659.25, 783.99];
+      const notes = [659.25, 830.61, 987.77];
       const baseTime = ctx.currentTime;
 
       notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        const start = baseTime + idx * 0.075;
+        const start = baseTime + idx * 0.035;
 
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, start);
 
         gain.gain.setValueAtTime(0.001, start);
-        gain.gain.linearRampToValueAtTime(0.065, start + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+        gain.gain.linearRampToValueAtTime(0.04, start + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
 
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(start);
-        osc.stop(start + 0.3);
+        osc.stop(start + 0.19);
       });
     } catch {
       // Ignore Web Audio errors

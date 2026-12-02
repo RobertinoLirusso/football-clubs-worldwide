@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, TemplateRef } from '@angular/core';
 import { countryFlagCode } from '../../utils/country-flags';
 
 @Component({
@@ -14,11 +14,15 @@ export class ClubCarouselComponent {
   @Input() selectedClub: any = null;
   @Input() position = '';
   @Input() canNavigate = false;
+  @Input() comparisonClubs: any[] = [];
+  @Input() actionsTemplate: TemplateRef<any> | null = null;
   failedLogos = new Set<string>();
 
   @Output() clubSelected = new EventEmitter<any>();
   @Output() previous = new EventEmitter<void>();
   @Output() next = new EventEmitter<void>();
+  @Output() toggleComparison = new EventEmitter<any>();
+  @Output() compareRequested = new EventEmitter<void>();
 
   private wheelDelta = 0;
   private lastWheelNavigation = 0;
@@ -36,6 +40,10 @@ export class ClubCarouselComponent {
 
   trackByClub(index: number, club: any): string {
     return club.club_name;
+  }
+
+  isSelectedForComparison(club: any): boolean {
+    return this.comparisonClubs.some(item => item.club_name === club?.club_name);
   }
 
   onLogoError(club: any): void {

@@ -5,7 +5,7 @@
 
 .club-carousel-heading {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding-right: 44px;
@@ -21,10 +21,64 @@
   text-transform: uppercase;
 }
 
-.club-carousel-heading > span {
+.club-carousel-heading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.club-carousel-heading-actions > span {
   color: var(--c-muted-fg);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.club-carousel-compare-toggle,
+.club-carousel-compare-open {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 11px;
+  border: 1px solid var(--c-card-border);
+  border-radius: 8px;
+  background: #1f5fbf;
+  color: #fff;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.club-carousel-compare-toggle:hover:not(:disabled),
+.club-carousel-compare-open:hover:not(:disabled) {
+  background: #174b99;
+}
+
+.club-carousel-compare-toggle.is-selected {
+  background: #245c3d;
+}
+
+.club-carousel-compare-toggle:disabled,
+.club-carousel-compare-open:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.club-carousel-compare-open {
+  background: var(--c-act-bg);
+  color: var(--c-act-fg);
+}
+
+.club-carousel-compare-toggle:focus-visible,
+.club-carousel-compare-open:focus-visible {
+  outline: 3px solid #62b6e8;
+  outline-offset: 3px;
 }
 
 .club-carousel-controls {
@@ -37,7 +91,7 @@
 .club-carousel-track {
   display: flex;
   min-width: 0;
-  max-height: min(52vh, 440px);
+  max-height: min(70vh, 620px);
   flex-direction: column;
   gap: 6px;
   overflow-y: auto;
@@ -84,15 +138,14 @@
   display: flex;
   width: 100%;
   min-width: 0;
+  flex: 0 0 auto;
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--c-card-border);
   border-radius: 3px;
   background: var(--c-card-bg);
   color: var(--c-title-fg);
-  font: inherit;
   text-align: left;
-  cursor: pointer;
   transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
@@ -103,10 +156,9 @@
 .club-carousel-item.active {
   padding: 0;
   border: 2px solid #1f5fbf;
-  cursor: default;
 }
 
-.club-carousel-item:focus-visible,
+.club-carousel-collapsed:focus-visible,
 .club-carousel-nav:focus-visible {
   outline: 3px solid #62b6e8;
   outline-offset: 3px;
@@ -122,6 +174,13 @@
 }
 
 .club-carousel-collapsed {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   min-height: 44px;
 }
 
@@ -165,20 +224,21 @@
 
 .club-carousel-expanded {
   display: grid;
-  min-height: 224px;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: 18px;
-  padding: 12px 20px;
+  grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 20px;
+  padding: 16px 20px 20px;
 }
 
 .club-carousel-expanded-crest {
   position: relative;
   display: flex;
   min-width: 0;
-  height: 200px;
+  height: 230px;
+  align-self: center;
   align-items: center;
   justify-content: center;
+  padding: 10px;
   overflow: visible;
   perspective: 700px;
   transform-style: preserve-3d;
@@ -186,13 +246,13 @@
 
 .club-carousel-expanded-logo {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: auto;
+  height: auto;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
   filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.2));
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(36px);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transform-style: preserve-3d;
   transition: transform 180ms ease-out;
   animation: clubCarouselCrestFloat 4s ease-in-out infinite;
@@ -247,6 +307,13 @@
   border-radius: 3px;
 }
 
+.club-carousel-expanded-details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
 .club-carousel-name {
   max-width: 100%;
   overflow: hidden;
@@ -261,13 +328,36 @@
     padding: 48px 12px 0;
   }
 
+  .club-carousel-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding-right: 38px;
+  }
+
+  .club-carousel-heading-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .club-carousel-heading-actions > span {
+    font-size: 0.68rem;
+  }
+
+  .club-carousel-compare-toggle,
+  .club-carousel-compare-open {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 0.68rem;
+  }
+
   .club-carousel-controls {
     grid-template-columns: minmax(0, 1fr) 32px;
     gap: 6px;
   }
 
   .club-carousel-track {
-    max-height: 44vh;
+    max-height: 60vh;
   }
 
   .club-carousel-track.five-items .club-carousel-item:first-child,
@@ -294,13 +384,13 @@
   }
 
   .club-carousel-expanded {
-    min-height: 132px;
-    gap: 10px;
-    padding: 10px 12px;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px;
   }
 
   .club-carousel-expanded-crest {
-    height: 116px;
+    height: 170px;
   }
 
   .club-carousel-expanded-logo {

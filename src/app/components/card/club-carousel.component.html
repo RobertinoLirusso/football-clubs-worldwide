@@ -1,7 +1,32 @@
 <section class="club-carousel" aria-label="Choose a club">
   <header class="club-carousel-heading">
     <h3>Choose a club</h3>
-    <span aria-live="polite">{{ position }}</span>
+    <div class="club-carousel-heading-actions">
+      <span class="club-carousel-position" aria-live="polite">{{ position }}</span>
+      <span class="club-carousel-compare-count" aria-live="polite">
+        {{ comparisonClubs.length }} / 2 selected
+      </span>
+      <button type="button"
+              class="club-carousel-compare-toggle"
+              [class.is-selected]="isSelectedForComparison(selectedClub)"
+              [disabled]="!selectedClub || (!isSelectedForComparison(selectedClub) && comparisonClubs.length >= 2)"
+              [attr.aria-pressed]="isSelectedForComparison(selectedClub)"
+              [attr.aria-label]="isSelectedForComparison(selectedClub)
+                ? 'Remove ' + selectedClub.club_name + ' from comparison'
+                : 'Add ' + selectedClub?.club_name + ' to comparison'"
+              (click)="toggleComparison.emit(selectedClub)">
+        <i class="fa"
+           [ngClass]="isSelectedForComparison(selectedClub) ? 'fa-check' : 'fa-plus'"
+           aria-hidden="true"></i>
+        {{ isSelectedForComparison(selectedClub) ? 'Remove from compare' : 'Add to compare' }}
+      </button>
+      <button type="button"
+              class="club-carousel-compare-open"
+              [disabled]="comparisonClubs.length !== 2"
+              (click)="compareRequested.emit()">
+        Compare clubs
+      </button>
+    </div>
   </header>
 
   <div class="club-carousel-controls"
@@ -11,16 +36,11 @@
          [class.five-items]="clubs.length === 5"
          aria-label="Club selector. Scroll to move between clubs."
          (wheel)="onWheel($event)">
-      <button *ngFor="let club of clubs; trackBy: trackByClub"
-              type="button"
-              class="club-carousel-item"
-              [class.active]="selectedClub?.club_name === club.club_name"
-              [attr.aria-current]="selectedClub?.club_name === club.club_name ? 'true' : null"
-              [attr.aria-pressed]="selectedClub?.club_name === club.club_name"
-              [attr.aria-label]="'Select ' + displayName(club)"
-              (click)="clubSelected.emit(club)">
+      <article *ngFor="let club of clubs; trackBy: trackByClub"
+               class="club-carousel-item"
+               [class.active]="selectedClub?.club_name === club.club_name">
         <ng-container *ngIf="selectedClub?.club_name === club.club_name; else collapsedClub">
-          <span class="club-carousel-selected-heading">
+          <div class="club-carousel-selected-heading" aria-current="true">
             <img *ngIf="club.club_logo && !failedLogos.has(club.club_name)"
                  class="club-carousel-row-logo"
                  [src]="club.club_logo"
@@ -33,9 +53,9 @@
             </span>
             <span class="club-carousel-name">{{ displayName(club) }}</span>
             <i class="fa fa-chevron-up" aria-hidden="true"></i>
-          </span>
+          </div>
 
-          <span class="club-carousel-expanded">
+          <div class="club-carousel-expanded">
             <span class="club-carousel-expanded-crest"
                   (pointermove)="onCrestPointerMove($event)"
                   (pointerleave)="onCrestPointerLeave($event)">
@@ -51,15 +71,26 @@
               </span>
               <span class="club-carousel-crest-glare" aria-hidden="true"></span>
             </span>
-            <span class="club-carousel-expanded-location">
-              <span class="fi" [ngClass]="'fi-' + countryCode(club.city_country)" aria-hidden="true"></span>
-              <span>{{ club.city_country }}</span>
-            </span>
-          </span>
+            <div class="club-carousel-expanded-details">
+              <span class="club-carousel-expanded-location">
+                <span class="fi" [ngClass]="'fi-' + countryCode(club.city_country)" aria-hidden="true"></span>
+                <span>{{ club.city_country }}</span>
+              </span>
+              <ng-container *ngIf="actionsTemplate"
+                            [ngTemplateOutlet]="actionsTemplate"
+                            [ngTemplateOutletContext]="{ $implicit: club }">
+              </ng-container>
+            </div>
+          </div>
         </ng-container>
 
         <ng-template #collapsedClub>
-          <span class="club-carousel-collapsed">
+          <button type="button"
+                  class="club-carousel-collapsed"
+                  [attr.aria-current]="null"
+                  [attr.aria-pressed]="false"
+                  [attr.aria-label]="'Select ' + displayName(club)"
+                  (click)="clubSelected.emit(club)">
             <img *ngIf="club.club_logo && !failedLogos.has(club.club_name)"
                  class="club-carousel-row-logo"
                  [src]="club.club_logo"
@@ -72,9 +103,9 @@
             </span>
             <span class="club-carousel-name">{{ displayName(club) }}</span>
             <i class="fa fa-chevron-right" aria-hidden="true"></i>
-          </span>
+          </button>
         </ng-template>
-      </button>
+      </article>
     </div>
 
     <div class="club-carousel-arrows">

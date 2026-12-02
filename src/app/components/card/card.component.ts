@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, HostListener, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, ViewChild, ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgxImageZoomModule } from 'ngx-image-zoom';
 import { ClubService } from '../../services/club.service';
@@ -24,9 +24,11 @@ import { ClubRouletteComponent } from './club-roulette.component';
   templateUrl: './card.component.html',
   styleUrls: ['./card.component.css'],
 })
-export class CardComponent implements OnInit {
+export class CardComponent implements OnInit, OnDestroy {
   clubs: any[] = [];
   selectedClub: any = null;
+  comparisonClubs: any[] = [];
+  isClubComparisonOpen = false;
   zoomedClub: any = null;
   showBackToTop: boolean = false;
   isFadingOut: boolean = false;
@@ -71,6 +73,7 @@ private logoMsgTimer: any;
   loadedLogos = new Set<string>();
   failedLogos = new Set<string>();
   private modalClubPool: any[] = [];
+  private clubNavigationAudioContext: AudioContext | null = null;
 
   // Añadir estas propiedades
 filterResultCount: number | null = null;
@@ -141,6 +144,7 @@ set showDefunctOnly(v: boolean) { this._showDefunctOnly = v; this.resetPaging();
   if (this.isWallpaperModalOpen) { this.closeWallpaperModal(); return; }
   if (this.isRouletteOpen) { this.closeRoulette(); return; }
   if (this.selectedImage) { this.closeImageModal(); return; }
+  if (this.isClubComparisonOpen) { this.isClubComparisonOpen = false; return; }
   if (this.selectedClub) { this.closeModal(); return; }
   if (this.isCountryModalOpen) this.closeCountryModal();
   if (this.colorMenuOpen) { this.closeColorMenu(); return; }
@@ -205,6 +209,10 @@ set selectedCountries(v: string[]) { this._selectedCountries = v; this.resetPagi
     this.loadFavorites();
     this.getClubs();
     this.loadColorCache();
+  }
+
+  ngOnDestroy(): void {
+    this.closeClubNavigationAudio();
   }
 
   @HostListener('window:scroll', [])
@@ -292,12 +300,17 @@ set selectedCountries(v: string[]) { this._selectedCountries = v; this.resetPagi
   openModal(index: number): void {
     this.modalClubPool = this.allFilteredClubs;
     this.selectedClub = this.modalClubPool[index] ?? null;
+    this.comparisonClubs = [];
+    this.isClubComparisonOpen = false;
   }
 
   closeModal(): void {
     this.logoDownloadMsg = '';
     this.selectedClub = null;
     this.modalClubPool = [];
+    this.comparisonClubs = [];
+    this.isClubComparisonOpen = false;
+    this.closeClubNavigationAudio();
   }
 
   get modalCarouselItems(): any[] {
@@ -329,8 +342,41 @@ set selectedCountries(v: string[]) { this._selectedCountries = v; this.resetPagi
 
   selectModalClub(club: any): void {
     if (!this.modalClubPool.some(item => item.club_name === club.club_name)) return;
+    if (this.selectedClub?.club_name === club.club_name) return;
     this.selectedClub = club;
     this.logoDownloadMsg = '';
+    this.playClubNavigationSound();
+  }
+
+  isClubInComparison(club: any): boolean {
+    return this.comparisonClubs.some(item => item.club_name === club?.club_name);
+  }
+
+  toggleClubComparison(club: any): void {
+    if (!club || !this.modalClubPool.some(item => item.club_name === club.club_name)) return;
+
+    if (this.isClubInComparison(club)) {
+      this.comparisonClubs = this.comparisonClubs.filter(
+        item => item.club_name !== club.club_name
+      );
+      this.isClubComparisonOpen = false;
+      return;
+    }
+
+    if (this.comparisonClubs.length >= 2) return;
+    this.comparisonClubs = [...this.comparisonClubs, club];
+  }
+
+  openClubComparison(): void {
+    if (this.comparisonClubs.length !== 2) return;
+    this.isClubComparisonOpen = true;
+  }
+
+  removeClubFromComparison(club: any): void {
+    this.comparisonClubs = this.comparisonClubs.filter(
+      item => item.club_name !== club.club_name
+    );
+    this.isClubComparisonOpen = false;
   }
 
   navigateClubModal(direction: -1 | 1): void {
@@ -343,6 +389,96 @@ set selectedCountries(v: string[]) { this._selectedCountries = v; this.resetPagi
     const nextIndex =
       (startIndex + direction + this.modalClubPool.length) % this.modalClubPool.length;
     this.selectModalClub(this.modalClubPool[nextIndex]);
+  }
+
+  private playClubNavigationSound(): void {
+    const context = this.getClubNavigationAudioContext();
+    if (!context) return;
+
+    try {
+      const impact = context.createOscillator();
+      const impactGain = context.createGain();
+      const cue = context.createOscillator();
+      const cueGain = context.createGain();
+      const shimmer = context.createOscillator();
+      const shimmerGain = context.createGain();
+      const now = context.currentTime;
+
+      impact.type = 'sine';
+      impact.frequency.setValueAtTime(142, now);
+      impact.frequency.exponentialRampToValueAtTime(86, now + 0.05);
+      impactGain.gain.setValueAtTime(0.028, now);
+      impactGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+
+      cue.type = 'sine';
+      cue.frequency.setValueAtTime(540, now + 0.008);
+      cue.frequency.exponentialRampToValueAtTime(760, now + 0.075);
+      cueGain.gain.setValueAtTime(0.0001, now + 0.008);
+      cueGain.gain.exponentialRampToValueAtTime(0.018, now + 0.018);
+      cueGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+
+      shimmer.type = 'sine';
+      shimmer.frequency.setValueAtTime(1120, now + 0.006);
+      shimmer.frequency.exponentialRampToValueAtTime(1480, now + 0.07);
+      shimmerGain.gain.setValueAtTime(0.0001, now + 0.006);
+      shimmerGain.gain.exponentialRampToValueAtTime(0.004, now + 0.016);
+      shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+
+      impact.connect(impactGain);
+      impactGain.connect(context.destination);
+      cue.connect(cueGain);
+      cueGain.connect(context.destination);
+      shimmer.connect(shimmerGain);
+      shimmerGain.connect(context.destination);
+      impact.start(now);
+      impact.stop(now + 0.065);
+      cue.start(now + 0.008);
+      cue.stop(now + 0.1);
+      shimmer.start(now + 0.006);
+      shimmer.stop(now + 0.09);
+    } catch (error) {
+      console.warn('Could not play club navigation sound.', error);
+    }
+  }
+
+  private getClubNavigationAudioContext(): AudioContext | null {
+    if (typeof window === 'undefined') return null;
+
+    const AudioContextConstructor =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextConstructor) return null;
+
+    try {
+      this.clubNavigationAudioContext ??= new AudioContextConstructor();
+      const hasUserActivation =
+        typeof navigator.userActivation === 'undefined' || navigator.userActivation.hasBeenActive;
+      if (this.clubNavigationAudioContext.state === 'suspended' && hasUserActivation) {
+        void this.clubNavigationAudioContext.resume().catch(error => {
+          if (
+            typeof error === 'object' &&
+            error !== null &&
+            'name' in error &&
+            error.name === 'NotAllowedError'
+          ) return;
+          console.warn('Could not resume club navigation sound.', error);
+        });
+      }
+      return this.clubNavigationAudioContext;
+    } catch (error) {
+      console.warn('Could not initialize club navigation sound.', error);
+      return null;
+    }
+  }
+
+  private closeClubNavigationAudio(): void {
+    const context = this.clubNavigationAudioContext;
+    if (!context) return;
+
+    this.clubNavigationAudioContext = null;
+    void context.close().catch(error => {
+      console.warn('Could not close club navigation sound.', error);
+    });
   }
 
   openWallpaperModal(): void {

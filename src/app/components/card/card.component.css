@@ -1111,6 +1111,155 @@ footer p {
   box-shadow: var(--c-defunct-shadow);
 }
 
+.club-comparison {
+  padding: 24px 32px 32px;
+  color: var(--c-title-fg);
+}
+
+.club-comparison-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.club-comparison-header h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.club-comparison-back,
+.club-comparison-remove {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--c-card-border);
+  border-radius: 9px;
+  background: var(--c-act-bg);
+  color: var(--c-act-fg);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.club-comparison-back:hover,
+.club-comparison-remove:hover {
+  border-color: #1f5fbf;
+}
+
+.club-comparison-back:focus-visible,
+.club-comparison-remove:focus-visible {
+  outline: 3px solid #62b6e8;
+  outline-offset: 3px;
+}
+
+.club-comparison-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 64px;
+}
+
+.club-comparison-team {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 22px 18px 18px;
+  border: 1px solid var(--c-card-border);
+  border-radius: 14px;
+  background: var(--c-card-bg);
+  text-align: center;
+}
+
+.club-comparison-crest {
+  display: flex;
+  width: 116px;
+  height: 116px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  color: var(--c-fallback-fg);
+  font-size: 68px;
+}
+
+.club-comparison-crest img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.16));
+}
+
+.club-comparison-team h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.club-comparison-location {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  margin: 10px 0 16px;
+  color: var(--c-loc-fg);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.club-comparison-location i {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: #1f5fbf;
+}
+
+.club-comparison-remove {
+  min-height: 36px;
+  margin-top: auto;
+  font-size: 0.72rem;
+}
+
+.club-comparison-vs {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 2px solid var(--c-card-border);
+  border-radius: 50%;
+  background: var(--c-modal-bg);
+  color: var(--c-title-fg);
+  font-size: 0.8rem;
+  font-weight: 850;
+  transform: translate(-50%, -50%);
+}
+
+.club-comparison-note {
+  margin: 14px 0 0;
+  color: var(--c-muted-fg);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
 #clubModal .tw-modal-content > .modal-close,
 #zoomModal .zoom-modal > .modal-close {
   position: absolute;
@@ -1136,11 +1285,6 @@ footer p {
 #zoomModal .zoom-modal > .modal-close:hover {
   background: var(--c-close-hover-bg);
   color: var(--c-close-hover-fg);
-}
-
-.club-modal-body {
-  padding: 18px 32px 28px;
-  border-top: 1px solid var(--c-card-border);
 }
 
 .zoom-stage {
@@ -2055,10 +2199,6 @@ footer p {
     margin: 20px auto !important;
   }
 
-  .club-modal-body {
-    padding: 14px 16px 20px;
-  }
-
   .club-info {
     width: 100%;
     text-align: center;
@@ -2077,6 +2217,63 @@ footer p {
   .club-modal-tools .logo-download {
     width: 100%;
     flex: 0 0 auto;
+  }
+
+  .club-comparison {
+    padding: 20px 12px 24px;
+  }
+
+  .club-comparison-header {
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .club-comparison-header h3 {
+    font-size: 1.05rem;
+  }
+
+  .club-comparison-back {
+    min-height: 36px;
+    gap: 6px;
+    padding: 0 9px;
+    font-size: 0.7rem;
+  }
+
+  .club-comparison-board {
+    gap: 36px;
+  }
+
+  .club-comparison-team {
+    padding: 14px 8px 12px;
+  }
+
+  .club-comparison-crest {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 10px;
+    font-size: 44px;
+  }
+
+  .club-comparison-team h4 {
+    font-size: 0.9rem;
+  }
+
+  .club-comparison-location {
+    gap: 4px;
+    font-size: 0.72rem;
+  }
+
+  .club-comparison-remove {
+    min-height: 34px;
+    gap: 5px;
+    padding: 0 8px;
+    font-size: 0.66rem;
+  }
+
+  .club-comparison-vs {
+    width: 34px;
+    height: 34px;
+    font-size: 0.65rem;
   }
 
   .card.is-dragging {
