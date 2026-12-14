@@ -366,8 +366,8 @@
     "wiki_url": "https://en.wikipedia.org/wiki/Vancouver_Whitecaps_FC"
   },
   {
-    "club_name": "Los Angeles Galaxy",
-    "club_logo": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjKjGuJfe7Y3NyYX1ztihhqaKB2N95uM_0jqPwqyPMg7rIC255ogTSSlWE5-QLWY30pxuMg-0Ie9F95NZrmUrHQM8RxMVDcLZlJPmlOdO2YRQjev0NvKtrcj-BndrKcvx40rOjr5QR-5BI/s1600/Los+Angeles+Galaxy256x.png",
+    "club_name": "LA Galaxy",
+    "club_logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/LA_Galaxy_logo_%282026%29.svg/250px-LA_Galaxy_logo_%282026%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
     "city_country": "Los Angeles, United States",
     "wiki_url": "https://en.wikipedia.org/wiki/Los_Angeles_Galaxy"
   },
@@ -3312,14 +3312,14 @@
     "wiki_url": "https://en.wikipedia.org/wiki/Oakland_Roots_SC"
   },
   {
-    "club_name": "New York Cosmos (Defunct)",
+    "club_name": "NY Cosmos (Defunct)",
     "club_logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/85/New_York_Cosmos_2010.svg/250px-New_York_Cosmos_2010.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
     "city_country": "New York, United States",
     "wiki_url": "https://en.wikipedia.org/wiki/New_York_Cosmos_(2010)"
   },
   {
-    "club_name": "New York Cosmos (Defunct)",
-    "club_logo": "https://upload.wikimedia.org/wikipedia/en/9/93/New_York_Cosmos_77.png",
+    "club_name": "Cosmos (Defunct)",
+    "club_logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2a/New_York_Cosmos_logo_%281977%E2%80%931985%29.svg/250px-New_York_Cosmos_logo_%281977%E2%80%931985%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
     "city_country": "New York, United States",
     "wiki_url": "https://en.wikipedia.org/wiki/New_York_Cosmos_(1970%E2%80%931985)"
   },
@@ -8599,7 +8599,7 @@
   },
   {
     "club_name": "FC Drita",
-    "club_logo": "https://upload.wikimedia.org/wikipedia/en/thumb/a/a0/FC_Drita.svg/250px-FC_Drita.svg.png",
+    "club_logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/FC_Drita_Official_Logo.svg/250px-FC_Drita_Official_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
     "city_country": "Gjilan, Kosovo",
     "wiki_url": "https://en.wikipedia.org/wiki/FC_Drita"
   },
@@ -11659,7 +11659,7 @@
   },
   {
     "club_name": "Orlando Pride",
-    "club_logo": "https://upload.wikimedia.org/wikipedia/en/thumb/2/2a/Orlando_Pride_logo.svg/250px-Orlando_Pride_logo.svg.png",
+    "club_logo": "https://upload.wikimedia.org/wikipedia/en/2/2a/Orlando_Pride_SC%27s_new_logo%2C_Dec_2026.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail_unscaled",
     "city_country": "Orlando, United States",
     "wiki_url": "https://en.wikipedia.org/wiki/Orlando_Pride"
   },
@@ -20077,8 +20077,8 @@
     "wiki_url": "https://en.wikipedia.org/wiki/Shafa_Baku_FK"
   },
   {
-    "club_name": "Qaradağ Lökbatan (Defunct)",
-    "club_logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Qaradag-lokbatan-2026-logo.png/250px-Qaradag-lokbatan-2026-logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+    "club_name": "Qaradağ Lökbatan FK",
+    "club_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKVT6SEq1lcmR1DTAj0_6a9mJA9_gz6jOp_M0PQaArLA&s=10",
     "city_country": "Lökbatan, Azerbaijan",
     "wiki_url": "https://en.wikipedia.org/wiki/Qarada%C4%9F_L%C3%B6kbatan_FK"
   },
