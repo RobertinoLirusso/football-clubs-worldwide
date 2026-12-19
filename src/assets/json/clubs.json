@@ -1009,7 +1009,7 @@
   },
   {
     "club_name": "Rosario Central",
-    "club_logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Escudo_Rosario_Central.png/250px-Escudo_Rosario_Central.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+    "club_logo": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/ce/Rosario_Central_logo.svg/250px-Rosario_Central_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
     "city_country": "Rosario, Argentina",
     "wiki_url": "https://en.wikipedia.org/wiki/Club_Atl%C3%A9tico_Rosario_Central"
   },
@@ -3306,10 +3306,16 @@
     "wiki_url": "https://en.wikipedia.org/wiki/Club_y_Biblioteca_Ram%C3%B3n_Santamarina"
   },
   {
-    "club_name": "Oakland Roots SC",
+    "club_name": "Oakland Roots SC (Defunct)",
     "club_logo": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjGcnb6cXzRHyLfPuGJJZHsphP48AdG01wDIbWPcI3SdLXoVJ4h5d8rf9dYgMHdeTtmABFGRwLayH3FE2pL-pd5-oSlhYgbXtOLgtDI1XYvuYZ4BImJwxvvQUombQGukW0lCRC5_LHBkzE/s256/Oakland+Roots+SC256x.png",
     "city_country": "Oakland, United States",
     "wiki_url": "https://en.wikipedia.org/wiki/Oakland_Roots_SC"
+  },
+  {
+    "club_name": "Oakland Soul SC (Defunct)",
+    "club_logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Oakland_Soul.png/250px-Oakland_Soul.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+    "city_country": "Oakland, United States",
+    "wiki_url": "https://en.wikipedia.org/wiki/Oakland_Soul_SC"
   },
   {
     "club_name": "NY Cosmos (Defunct)",
@@ -4512,7 +4518,7 @@
     "wiki_url": "https://en.wikipedia.org/wiki/Carolina_Core_FC"
   },
   {
-    "club_name": "Las Vegas Lights FC",
+    "club_name": "Las Vegas Lights FC (Defunct)",
     "club_logo": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEixdsYEXhnlMeW9o6q9oIMwlObYgLahyMrYX11xrG8C4SiLo-hFsa4Nws3Acon0GQR8pyi2K2uzPylOAHd0sAkGzIKKYVnPsjDei5LcY94Sn2rwSf1maVgvnw7tb0VoHRpaZSf79NDBE4Y/s1600/Las+Vegas+Lights+FC256x.png",
     "city_country": "Las Vegas, United States",
     "wiki_url": "https://en.wikipedia.org/wiki/Las_Vegas_Lights_FC"
@@ -7506,7 +7512,7 @@
         "wiki_url": "https://en.wikipedia.org/wiki/AFC_Unirea_Slobozia"
     },
     {
-        "club_name": "Botoșani",
+        "club_name": "FC Botoșani",
         "club_logo": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgkc9cBGLidEndbunEV-hVJLiCUZRTx9veGSzbYL6CNDw5Y6FLI1xDvtWm6Dh2WtfeEXLseNsbo5SaZ6huliEgdXn6pbLWHrk-mNUna3kGtpCBC3FLK6BF5LCL9On6rGEB5_cDH9fb3DQX7GqwN83aEYvvDOWWMjOGVb69AawRm7ZSswTenTO4NEl5G/s256/FC%20Botosani256x.png",
         "city_country": "Botoșani, Romania",
         "wiki_url": "https://en.wikipedia.org/wiki/FC_Botoșani"
@@ -15565,7 +15571,7 @@
   },
   {
     "club_name": "CD Marathón",
-    "club_logo": "https://upload.wikimedia.org/wikipedia/en/thumb/c/cb/CD_Marathon.svg/250px-CD_Marathon.svg.png",
+    "club_logo": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEikQDT9lvBVRQYiOt7B1K9mME3QHk60-IOBSnLgW92mVG_J-Ueo6trbwLWANDPX2ZBMDiS2jS6HtVfnKMBuLhHJFzRESHP-dQXPufb-fqMv1AXDhYbWE9GUBOXTnM2h7comMV3dZQCU1OUBJ9-7O_GsW4CHgL0QXqcz7AjO6fdX0c85c8DxnCDeRKSMin8/s1600/CD%20Marath%C3%B3n256x.png",
     "city_country": "San Pedro Sula, Honduras",
     "wiki_url": "https://en.wikipedia.org/wiki/C.D._Marath%C3%B3n"
   },
@@ -37610,8 +37616,8 @@
     "wiki_url": "https://fr.wikipedia.org/wiki/Olympique_saint-quentinois"
   },
   {
-    "club_name": "USM Saran",
-    "club_logo": "https://upload.wikimedia.org/wikipedia/en/c/c8/USM_Saran_logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail_unscaled",
+    "club_name": "Saran FC",
+    "club_logo": "https://img.a.transfermarkt.technology/wappen/head/59279.png?lm=1789462973",
     "city_country": "Saran, France",
     "wiki_url": "https://en.wikipedia.org/wiki/USM_Saran"
   },
