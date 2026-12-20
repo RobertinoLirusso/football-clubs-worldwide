@@ -1,6 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, TemplateRef } from '@angular/core';
 import { countryFlagCode } from '../../utils/country-flags';
+import {
+  ComparableEntity,
+  comparisonEntityKey,
+  displayComparableName,
+} from './club-comparison.utils';
 
 @Component({
   selector: 'app-club-carousel',
@@ -14,7 +19,8 @@ export class ClubCarouselComponent {
   @Input() selectedClub: any = null;
   @Input() position = '';
   @Input() canNavigate = false;
-  @Input() comparisonClubs: any[] = [];
+  @Input() comparisonClubs: ComparableEntity[] = [];
+  @Input() hasCatalog = false;
   @Input() actionsTemplate: TemplateRef<any> | null = null;
   failedLogos = new Set<string>();
 
@@ -23,19 +29,19 @@ export class ClubCarouselComponent {
   @Output() next = new EventEmitter<void>();
   @Output() toggleComparison = new EventEmitter<any>();
   @Output() compareRequested = new EventEmitter<void>();
+  @Output() quickCompareRequested = new EventEmitter<any>();
 
   private wheelDelta = 0;
   private lastWheelNavigation = 0;
+  private touchStartX = 0;
+  private touchStartY = 0;
 
   countryCode(value: string): string {
     return countryFlagCode(value);
   }
 
   displayName(club: any): string {
-    return club.club_name
-      .replace(/\s*\(defunct\)\s*/gi, '')
-      .replace(/\s*-\s*defunct\s*/gi, '')
-      .trim();
+    return displayComparableName(club?.club_name || '');
   }
 
   trackByClub(index: number, club: any): string {
@@ -43,7 +49,16 @@ export class ClubCarouselComponent {
   }
 
   isSelectedForComparison(club: any): boolean {
-    return this.comparisonClubs.some(item => item.club_name === club?.club_name);
+    if (!club) return false;
+    const targetKey = comparisonEntityKey({ kind: 'club', club_name: club.club_name });
+    return this.comparisonClubs.some(item => comparisonEntityKey(item) === targetKey);
+  }
+
+  get selectedLabel(): string {
+    if (this.comparisonClubs.some(item => item.kind === 'national-team')) {
+      return 'Compare teams';
+    }
+    return 'Compare clubs';
   }
 
   onLogoError(club: any): void {
@@ -78,6 +93,25 @@ export class ClubCarouselComponent {
       this.previous.emit();
     } else {
       this.next.emit();
+    }
+  }
+
+  onTouchStart(event: TouchEvent): void {
+    if (!event.changedTouches?.length) return;
+    this.touchStartX = event.changedTouches[0].clientX;
+    this.touchStartY = event.changedTouches[0].clientY;
+  }
+
+  onTouchEnd(event: TouchEvent): void {
+    if (!this.canNavigate || !event.changedTouches?.length) return;
+    const dx = event.changedTouches[0].clientX - this.touchStartX;
+    const dy = event.changedTouches[0].clientY - this.touchStartY;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) {
+        this.next.emit();
+      } else {
+        this.previous.emit();
+      }
     }
   }
 

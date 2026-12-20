@@ -1,0 +1,326 @@
+<section *ngIf="items.length === 2"
+         class="club-comparison"
+         aria-labelledby="clubComparisonTitle">
+  <header class="club-comparison-header">
+    <div class="club-comparison-title-group">
+      <h3 id="clubComparisonTitle">Club &amp; Team Comparison</h3>
+      <span class="club-comparison-origin" *ngIf="meta as m">
+        {{ m.originLabel }}
+      </span>
+    </div>
+    <div class="club-comparison-header-actions">
+      <div class="club-comparison-backdrop" role="group" aria-label="Crest preview backdrop">
+        <button type="button"
+                [class.active]="backdrop === 'auto'"
+                (click)="setBackdrop('auto')"
+                title="Auto surface">
+          Auto
+        </button>
+        <button type="button"
+                [class.active]="backdrop === 'light'"
+                (click)="setBackdrop('light')"
+                title="Preview on light surface">
+          Light
+        </button>
+        <button type="button"
+                [class.active]="backdrop === 'dark'"
+                (click)="setBackdrop('dark')"
+                title="Preview on dark surface">
+          Dark
+        </button>
+      </div>
+      <button type="button"
+              class="club-comparison-swap"
+              (click)="swapItems.emit()"
+              title="Swap sides"
+              aria-label="Swap left and right items">
+        <i class="fa fa-exchange-alt" aria-hidden="true"></i>
+        <span>Swap</span>
+      </button>
+      <button type="button" class="club-comparison-back" (click)="closed.emit()">
+        <i class="fa fa-arrow-left" aria-hidden="true"></i>
+        <span>Back</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Inline Club / National Team Slot Switcher -->
+  <div class="comparison-picker-panel" *ngIf="editingSlot !== null && catalog.length">
+    <div class="picker-panel-head">
+      <span>
+        Choose a Club or National Team for {{ editingSlot === 0 ? 'Left' : 'Right' }} slot
+      </span>
+      <button type="button" class="picker-close" (click)="editingSlot = null" aria-label="Close picker">
+        <i class="fa fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="picker-controls">
+      <div class="picker-tabs" role="tablist" aria-label="Filter directory">
+        <button type="button" role="tab" [attr.aria-selected]="pickerKind === 'all'" [class.active]="pickerKind === 'all'" (click)="pickerKind = 'all'">All</button>
+        <button type="button" role="tab" [attr.aria-selected]="pickerKind === 'club'" [class.active]="pickerKind === 'club'" (click)="pickerKind = 'club'">Clubs</button>
+        <button type="button" role="tab" [attr.aria-selected]="pickerKind === 'national-team'" [class.active]="pickerKind === 'national-team'" (click)="pickerKind = 'national-team'">National Teams</button>
+      </div>
+      <input type="text"
+             class="picker-search"
+             placeholder="Search club, city, or country..."
+             [(ngModel)]="pickerQuery"
+             aria-label="Search clubs or national teams to compare">
+    </div>
+
+    <div class="picker-results" *ngIf="filteredPickerOptions.length; else noPickerMatches">
+      <button *ngFor="let opt of filteredPickerOptions"
+              type="button"
+              class="picker-option"
+              (click)="pickReplacement(opt)">
+        <img *ngIf="opt.club_logo" [src]="opt.club_logo" alt="" loading="lazy">
+        <span class="picker-opt-meta">
+          <strong>{{ displayName(opt) }}</strong>
+          <small>{{ opt.kind === 'national-team' ? 'National Team · ' + (opt.continent || '') : opt.city_country }}</small>
+        </span>
+        <span class="picker-opt-kind" [class.nation]="opt.kind === 'national-team'">
+          {{ opt.kind === 'national-team' ? 'Nation' : 'Club' }}
+        </span>
+      </button>
+    </div>
+    <ng-template #noPickerMatches>
+      <p class="picker-empty">No matching clubs or national teams found.</p>
+    </ng-template>
+  </div>
+
+  <div class="club-comparison-board">
+    <article *ngFor="let item of items; let index = index"
+             class="club-comparison-team"
+             [class.is-legend]="item.isLegend"
+             [class.is-defunct]="item.isDefunct"
+             [class.is-champion]="item.championYears?.length"
+             [attr.aria-label]="displayName(item)">
+      <div class="comparison-card-top">
+        <span class="comparison-kind-badge" [class.nation]="item.kind === 'national-team'">
+          <i class="fa" [ngClass]="item.kind === 'national-team' ? 'fa-flag' : 'fa-shield'" aria-hidden="true"></i>
+          {{ item.kind === 'national-team' ? 'National Team' : 'Club' }}
+        </span>
+        <button *ngIf="catalog.length"
+                type="button"
+                class="comparison-change-btn"
+                [class.active]="editingSlot === index"
+                (click)="togglePicker(index === 0 ? 0 : 1)"
+                [title]="'Switch ' + displayName(item) + ' with any club or national team'">
+          <i class="fa fa-sliders" aria-hidden="true"></i>
+          Change
+        </button>
+      </div>
+
+      <div class="club-comparison-crest"
+           [class.surface-light]="backdrop === 'light'"
+           [class.surface-dark]="backdrop === 'dark'">
+        <img *ngIf="item.club_logo && !failedLogos.has(entityKey(item))"
+             [src]="item.club_logo"
+             [alt]="displayName(item) + ' crest'"
+             loading="lazy"
+             (error)="onLogoError(item)">
+        <i *ngIf="!item.club_logo || failedLogos.has(entityKey(item))"
+           class="fa fa-shield"
+           aria-hidden="true"></i>
+      </div>
+
+      <div class="club-comparison-tags" *ngIf="item.isLegend || item.isDefunct || item.championYears?.length">
+        <span class="cmp-tag champion" *ngIf="item.championYears?.length">
+          <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+          World Champion ({{ item.championYears!.length }})
+        </span>
+        <span class="cmp-tag legend" *ngIf="item.isLegend">
+          <i class="fa fa-star" aria-hidden="true"></i> Legend
+        </span>
+        <span class="cmp-tag defunct" *ngIf="item.isDefunct">
+          <i class="fa fa-hourglass-end" aria-hidden="true"></i> Defunct
+        </span>
+      </div>
+
+      <h4>{{ displayName(item) }}</h4>
+      <p class="club-comparison-location">
+        <span class="fi" [ngClass]="'fi-' + countryCode(item)" aria-hidden="true"></span>
+        <span>{{ locationText(item) }}</span>
+      </p>
+
+      <div class="cmp-worldcup-years" *ngIf="item.championYears?.length">
+        <span class="year-chip" *ngFor="let y of item.championYears">{{ y }}</span>
+      </div>
+
+      <!-- Dominant Color Palette -->
+      <div class="club-comparison-palette">
+        <ng-container *ngIf="getAnalysis(item) as analysis; else paletteLoading">
+          <ng-container *ngIf="analysis.status === 'ready' && analysis.swatches.length; else paletteUnavailable">
+            <div class="palette-bar" [attr.aria-label]="displayName(item) + ' dominant colors'">
+              <span *ngFor="let swatch of analysis.swatches"
+                    class="palette-bar-seg"
+                    [style.width.%]="swatch.share"
+                    [style.background]="swatch.hex"
+                    [title]="swatch.label + ' ' + swatch.hex + ' (' + swatch.share + '%)'"></span>
+            </div>
+            <div class="palette-swatches">
+              <button *ngFor="let swatch of analysis.swatches"
+                      type="button"
+                      class="palette-swatch-chip"
+                      [class.is-shared]="isFamilyShared(swatch.family)"
+                      [title]="'Copy ' + swatch.hex"
+                      (click)="copySwatchHex(swatch.hex)">
+                <span class="palette-swatch-dot" [style.background]="swatch.hex"></span>
+                <span class="palette-swatch-meta">
+                  <strong>{{ copiedHex === swatch.hex ? 'Copied' : swatch.hex }}</strong>
+                  <small>{{ swatch.share }}% · {{ swatch.label }}</small>
+                </span>
+              </button>
+            </div>
+          </ng-container>
+        </ng-container>
+        <ng-template #paletteLoading>
+          <div class="palette-skeleton" *ngIf="isAnalyzing">
+            Analyzing crest palette...
+          </div>
+        </ng-template>
+        <ng-template #paletteUnavailable>
+          <p class="palette-unavailable">Color analysis unavailable for this image source.</p>
+        </ng-template>
+      </div>
+
+      <div class="club-comparison-card-actions">
+        <button type="button"
+                class="club-cmp-mini"
+                [class.active]="isItemFavorite(item)"
+                [attr.aria-pressed]="isItemFavorite(item)"
+                [title]="isItemFavorite(item) ? 'Remove from favorites' : 'Add to favorites'"
+                (click)="toggleFavorite.emit(item)">
+          <i class="fa-solid fa-heart" aria-hidden="true"></i>
+        </button>
+        <button *ngIf="item.kind === 'club'"
+                type="button"
+                class="club-cmp-mini"
+                title="Create wallpaper"
+                (click)="openWallpaper.emit(item)">
+          <i class="fa fa-image" aria-hidden="true"></i>
+        </button>
+        <a *ngIf="item.wiki_url"
+           class="club-cmp-mini"
+           [href]="item.wiki_url"
+           target="_blank"
+           rel="noopener"
+           title="Wikipedia">
+          <i class="fa-brands fa-wikipedia-w" aria-hidden="true"></i>
+        </a>
+        <a class="club-cmp-mini"
+           [href]="getGoogleUrl(item)"
+           target="_blank"
+           rel="noopener"
+           title="Google search">
+          <i class="fa-brands fa-google" aria-hidden="true"></i>
+        </a>
+        <button type="button"
+                class="club-comparison-remove"
+                [attr.aria-label]="'Remove ' + item.club_name + ' from comparison'"
+                (click)="removeItem.emit(item)">
+          <i class="fa fa-times" aria-hidden="true"></i>
+          Remove
+        </button>
+      </div>
+    </article>
+    <span class="club-comparison-vs" aria-hidden="true">VS</span>
+  </div>
+
+  <!-- Palette Match Insight -->
+  <div class="comparison-insights" *ngIf="paletteMatch as match">
+    <div class="insight-head">
+      <div>
+        <span class="insight-kicker">Color Palette Match</span>
+        <h4 class="insight-verdict">{{ match.verdict }}</h4>
+      </div>
+      <span class="insight-score">{{ match.similarity }}%</span>
+    </div>
+    <div class="insight-meter"
+         role="meter"
+         aria-valuemin="0"
+         aria-valuemax="100"
+         [attr.aria-valuenow]="match.similarity">
+      <div class="insight-meter-fill" [style.width.%]="match.similarity"></div>
+    </div>
+    <div class="insight-shared" *ngIf="match.sharedFamilies.length; else noSharedColors">
+      <span class="insight-shared-label">Shared families:</span>
+      <span *ngFor="let fam of match.sharedFamilies" class="shared-color-chip">
+        <span class="shared-color-dot" [style.background]="familyHex(fam)"></span>
+        {{ familyLabel(fam) }}
+      </span>
+    </div>
+    <ng-template #noSharedColors>
+      <p class="insight-empty">No overlapping dominant color families — unmistakable contrast on the pitch.</p>
+    </ng-template>
+  </div>
+
+  <!-- Crest & Profile Comparison Matrix -->
+  <div class="comparison-matrix" *ngIf="meta as m">
+    <div class="matrix-row">
+      <span class="matrix-val left">{{ m.leftKindLabel }}</span>
+      <span class="matrix-label">Category</span>
+      <span class="matrix-val right">{{ m.rightKindLabel }}</span>
+    </div>
+
+    <div class="matrix-row">
+      <span class="matrix-val left">{{ m.leftOrigin }}</span>
+      <span class="matrix-label">Region</span>
+      <span class="matrix-val right">{{ m.rightOrigin }}</span>
+    </div>
+
+    <div class="matrix-row">
+      <span class="matrix-val left">{{ statusLabel(items[0]) }}</span>
+      <span class="matrix-label">Honors / Status</span>
+      <span class="matrix-val right">{{ statusLabel(items[1]) }}</span>
+    </div>
+
+    <ng-container *ngIf="getAnalysis(items[0]) as leftA">
+      <ng-container *ngIf="getAnalysis(items[1]) as rightA">
+        <ng-container *ngIf="leftA.status === 'ready' && rightA.status === 'ready'">
+          <div class="matrix-row">
+            <span class="matrix-val left">{{ leftA.shapeLabel }} · {{ leftA.aspectRatio | number:'1.2-2' }}:1</span>
+            <span class="matrix-label">Crest Shape</span>
+            <span class="matrix-val right">{{ rightA.shapeLabel }} · {{ rightA.aspectRatio | number:'1.2-2' }}:1</span>
+          </div>
+
+          <div class="matrix-row matrix-bar-row">
+            <div class="matrix-meter left">
+              <span>{{ brightnessLabel(leftA.brightness) }} · {{ leftA.brightness }}%</span>
+              <div class="mini-track"><div class="mini-fill left" [style.width.%]="leftA.brightness"></div></div>
+            </div>
+            <span class="matrix-label">Brightness</span>
+            <div class="matrix-meter right">
+              <span>{{ rightA.brightness }}% · {{ brightnessLabel(rightA.brightness) }}</span>
+              <div class="mini-track"><div class="mini-fill right" [style.width.%]="rightA.brightness"></div></div>
+            </div>
+          </div>
+
+          <div class="matrix-row matrix-bar-row">
+            <div class="matrix-meter left">
+              <span>{{ vividnessLabel(leftA.saturation) }} · {{ leftA.saturation }}%</span>
+              <div class="mini-track"><div class="mini-fill left vivid" [style.width.%]="leftA.saturation"></div></div>
+            </div>
+            <span class="matrix-label">Vividness</span>
+            <div class="matrix-meter right">
+              <span>{{ rightA.saturation }}% · {{ vividnessLabel(rightA.saturation) }}</span>
+              <div class="mini-track"><div class="mini-fill right vivid" [style.width.%]="rightA.saturation"></div></div>
+            </div>
+          </div>
+
+          <div class="matrix-row">
+            <span class="matrix-val left">{{ leftA.hasTransparency ? 'Transparent' : 'Solid' }}</span>
+            <span class="matrix-label">Background</span>
+            <span class="matrix-val right">{{ rightA.hasTransparency ? 'Transparent' : 'Solid' }}</span>
+          </div>
+
+          <div class="matrix-row" *ngIf="leftA.naturalWidth && rightA.naturalWidth">
+            <span class="matrix-val left">{{ leftA.naturalWidth }}×{{ leftA.naturalHeight }}</span>
+            <span class="matrix-label">Resolution</span>
+            <span class="matrix-val right">{{ rightA.naturalWidth }}×{{ rightA.naturalHeight }}</span>
+          </div>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+  </div>
+</section>

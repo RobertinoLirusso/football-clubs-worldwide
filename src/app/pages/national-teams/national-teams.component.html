@@ -305,6 +305,7 @@
     <!-- Modal Team -->
     <div *ngIf="selectedTeam" id="teamModal" class="tw-modal" style="display:block;" (click)="closeModal()">
       <div class="tw-modal-content motion-safe:animate-scale-in team-modal"
+           [class.is-comparing]="isTeamComparisonOpen && comparisonItems.length === 2"
            role="dialog"
            aria-modal="true"
            [attr.aria-label]="displayName(selectedTeam)"
@@ -314,110 +315,174 @@
           <i class="fa fa-times"></i>
         </button>
 
-        <div class="team-modal-body">
+        <ng-container *ngIf="!isTeamComparisonOpen">
+          <div class="team-modal-toolbar">
+            <div class="team-modal-nav-group">
+              <button type="button"
+                      class="team-modal-nav-btn"
+                      [disabled]="!canNavigateTeamModal"
+                      (click)="navigateTeamModal(-1)"
+                      aria-label="Previous national team">
+                <i class="fa fa-chevron-left" aria-hidden="true"></i>
+              </button>
+              <span class="team-modal-pos" aria-live="polite">{{ modalTeamPosition }}</span>
+              <button type="button"
+                      class="team-modal-nav-btn"
+                      [disabled]="!canNavigateTeamModal"
+                      (click)="navigateTeamModal(1)"
+                      aria-label="Next national team">
+                <i class="fa fa-chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
 
-          <div class="team-crest-col">
+            <div class="team-modal-cmp-group">
+              <span class="team-compare-count" aria-live="polite">
+                {{ comparisonItems.length }} / 2 selected
+              </span>
+              <button type="button"
+                      class="team-compare-toggle"
+                      [class.is-selected]="isTeamInComparison(selectedTeam)"
+                      [disabled]="!isTeamInComparison(selectedTeam) && comparisonItems.length >= 2"
+                      [attr.aria-pressed]="isTeamInComparison(selectedTeam)"
+                      (click)="toggleTeamComparison(selectedTeam)">
+                <i class="fa" [ngClass]="isTeamInComparison(selectedTeam) ? 'fa-check' : 'fa-plus'" aria-hidden="true"></i>
+                {{ isTeamInComparison(selectedTeam) ? 'Remove from compare' : 'Add to compare' }}
+              </button>
+              <button *ngIf="comparisonCatalog.length > 1 && comparisonItems.length < 2"
+                      type="button"
+                      class="team-compare-quick"
+                      (click)="openQuickCompareTeam(selectedTeam)"
+                      title="Compare directly with any club or national team">
+                <i class="fa fa-balance-scale" aria-hidden="true"></i>
+                VS Club / Nation
+              </button>
+              <button type="button"
+                      class="team-compare-open"
+                      [disabled]="comparisonItems.length !== 2"
+                      (click)="openTeamComparison()">
+                Compare
+              </button>
+            </div>
+          </div>
 
-            <div class="team-crest"
-                 (pointermove)="onCrestMove($event)"
-                 (pointerleave)="onCrestLeave($event)">
-              <span *ngIf="showCountryFlagInModal"
-                    class="fi fis team-crest-flag"
-                    [ngClass]="'fi-' + getCountryCode(displayName(selectedTeam))"
-                    role="img"
-                    [attr.aria-label]="displayName(selectedTeam) + ' flag'"></span>
+          <div class="team-modal-body">
 
-              <img *ngIf="!showCountryFlagInModal && !failedLogos.has(selectedTeam.club_name)"
-                   [src]="selectedTeam.club_logo"
-                   [alt]="displayName(selectedTeam)"
-                   (error)="onLogoError(selectedTeam)">
+            <div class="team-crest-col">
 
-              <div class="crest-fallback"
-                   *ngIf="!showCountryFlagInModal && failedLogos.has(selectedTeam.club_name)">
-                <i class="fa-solid fa-shield-halved"></i>
+              <div class="team-crest"
+                   (pointermove)="onCrestMove($event)"
+                   (pointerleave)="onCrestLeave($event)">
+                <span *ngIf="showCountryFlagInModal"
+                      class="fi fis team-crest-flag"
+                      [ngClass]="'fi-' + getCountryCode(displayName(selectedTeam))"
+                      role="img"
+                      [attr.aria-label]="displayName(selectedTeam) + ' flag'"></span>
+
+                <img *ngIf="!showCountryFlagInModal && !failedLogos.has(selectedTeam.club_name)"
+                     [src]="selectedTeam.club_logo"
+                     [alt]="displayName(selectedTeam)"
+                     (error)="onLogoError(selectedTeam)">
+
+                <div class="crest-fallback"
+                     *ngIf="!showCountryFlagInModal && failedLogos.has(selectedTeam.club_name)">
+                  <i class="fa-solid fa-shield-halved"></i>
+                </div>
+
+                <span class="crest-glare" *ngIf="!showCountryFlagInModal" aria-hidden="true"></span>
               </div>
 
-              <span class="crest-glare" *ngIf="!showCountryFlagInModal" aria-hidden="true"></span>
-            </div>
-
-            <button type="button"
-                    class="team-action team-flag-toggle"
-                    [class.active]="showCountryFlagInModal"
-                    [attr.aria-pressed]="showCountryFlagInModal"
-                    (click)="showCountryFlagInModal = !showCountryFlagInModal">
-              <i class="fa fa-flag" aria-hidden="true"></i>
-              {{ showCountryFlagInModal ? 'Show team logo' : 'Show country flag' }}
-            </button>
-
-            <div class="logo-download" *ngIf="!failedLogos.has(selectedTeam.club_name)">
               <button type="button"
-                      class="logo-dl-btn"
-                      (click)="downloadLogoPng(selectedTeam)"
-                      [disabled]="isDownloadingLogo">
-                <span class="dl-icon">
-                  <i class="fa" [ngClass]="isDownloadingLogo ? 'fa-spinner fa-spin' : 'fa-download'"></i>
-                </span>
-                <span class="dl-text">
-                  <span class="dl-title">{{ isDownloadingLogo ? 'Processing...' : 'Download logo' }}</span>
-                  <span class="dl-sub">PNG · 250×250 · Sticker border</span>
-                </span>
+                      class="team-action team-flag-toggle"
+                      [class.active]="showCountryFlagInModal"
+                      [attr.aria-pressed]="showCountryFlagInModal"
+                      (click)="showCountryFlagInModal = !showCountryFlagInModal">
+                <i class="fa fa-flag" aria-hidden="true"></i>
+                {{ showCountryFlagInModal ? 'Show team logo' : 'Show country flag' }}
               </button>
 
-              <p class="logo-dl-msg" *ngIf="logoDownloadMsg" role="status">{{ logoDownloadMsg }}</p>
+              <div class="logo-download" *ngIf="!failedLogos.has(selectedTeam.club_name)">
+                <button type="button"
+                        class="logo-dl-btn"
+                        (click)="downloadLogoPng(selectedTeam)"
+                        [disabled]="isDownloadingLogo">
+                  <span class="dl-icon">
+                    <i class="fa" [ngClass]="isDownloadingLogo ? 'fa-spinner fa-spin' : 'fa-download'"></i>
+                  </span>
+                  <span class="dl-text">
+                    <span class="dl-title">{{ isDownloadingLogo ? 'Processing...' : 'Download logo' }}</span>
+                    <span class="dl-sub">PNG · 250×250 · Sticker border</span>
+                  </span>
+                </button>
+
+                <p class="logo-dl-msg" *ngIf="logoDownloadMsg" role="status">{{ logoDownloadMsg }}</p>
+              </div>
+
+            </div>
+
+            <div class="team-info">
+              <div class="team-tags" *ngIf="isChampion(selectedTeam) || isDefunct(selectedTeam)">
+                <span class="team-tag champion" *ngIf="isChampion(selectedTeam)">
+                  <i class="fa-solid fa-trophy"></i> World Champion
+                </span>
+                <span class="team-tag defunct" *ngIf="isDefunct(selectedTeam)">
+                  <i class="fa fa-hourglass-end"></i> Defunct
+                </span>
+              </div>
+
+              <h2 class="modal-title">{{ displayName(selectedTeam) }}</h2>
+
+              <p class="team-location">
+                <span class="fi" [ngClass]="'fi-' + getCountryCode(displayName(selectedTeam))"></span>
+                {{ selectedTeam.continent }}
+              </p>
+
+              <div class="team-titles" *ngIf="isChampion(selectedTeam)">
+                <span class="titles-label">
+                  {{ championYears(selectedTeam).length }}
+                  {{ championYears(selectedTeam).length === 1 ? 'title' : 'titles' }}
+                </span>
+                <span class="year-chip" *ngFor="let y of championYears(selectedTeam)">{{ y }}</span>
+              </div>
+
+              <div class="team-actions">
+                <a class="team-action" [href]="selectedTeam.wiki_url" target="_blank" rel="noopener">
+                  <i class="fa-brands fa-wikipedia-w"></i> Wikipedia
+                </a>
+                <a class="team-action" [href]="getGoogleNewsUrl(selectedTeam)" target="_blank" rel="noopener">
+                  <i class="fa-brands fa-google"></i> Google
+                </a>
+                <a class="team-action" [href]="getYouTubeUrl(selectedTeam)" target="_blank" rel="noopener">
+                  <i class="fa-brands fa-youtube"></i> YouTube
+                </a>
+                <a class="team-action" [href]="getTwitterShareUrl(selectedTeam)" target="_blank" rel="noopener">
+                  <i class="fa-brands fa-x-twitter"></i> Share on X
+                </a>
+                <button type="button"
+                        class="team-action team-fav"
+                        [class.active]="isFavorite(selectedTeam)"
+                        [attr.aria-pressed]="isFavorite(selectedTeam)"
+                        (click)="toggleFavorite(selectedTeam, $event)">
+                  <i class="fa-solid fa-heart"></i>
+                  {{ isFavorite(selectedTeam) ? 'In favorites' : 'Add to favorites' }}
+                </button>
+              </div>
             </div>
 
           </div>
+        </ng-container>
 
-          <div class="team-info">
-            <div class="team-tags" *ngIf="isChampion(selectedTeam) || isDefunct(selectedTeam)">
-              <span class="team-tag champion" *ngIf="isChampion(selectedTeam)">
-                <i class="fa-solid fa-trophy"></i> World Champion
-              </span>
-              <span class="team-tag defunct" *ngIf="isDefunct(selectedTeam)">
-                <i class="fa fa-hourglass-end"></i> Defunct
-              </span>
-            </div>
-
-            <h2 class="modal-title">{{ displayName(selectedTeam) }}</h2>
-
-            <p class="team-location">
-              <span class="fi" [ngClass]="'fi-' + getCountryCode(displayName(selectedTeam))"></span>
-              {{ selectedTeam.continent }}
-            </p>
-
-            <div class="team-titles" *ngIf="isChampion(selectedTeam)">
-              <span class="titles-label">
-                {{ championYears(selectedTeam).length }}
-                {{ championYears(selectedTeam).length === 1 ? 'title' : 'titles' }}
-              </span>
-              <span class="year-chip" *ngFor="let y of championYears(selectedTeam)">{{ y }}</span>
-            </div>
-
-            <div class="team-actions">
-              <a class="team-action" [href]="selectedTeam.wiki_url" target="_blank" rel="noopener">
-                <i class="fa-brands fa-wikipedia-w"></i> Wikipedia
-              </a>
-              <a class="team-action" [href]="getGoogleNewsUrl(selectedTeam)" target="_blank" rel="noopener">
-                <i class="fa-brands fa-google"></i> Google
-              </a>
-              <a class="team-action" [href]="getYouTubeUrl(selectedTeam)" target="_blank" rel="noopener">
-                <i class="fa-brands fa-youtube"></i> YouTube
-              </a>
-              <a class="team-action" [href]="getTwitterShareUrl(selectedTeam)" target="_blank" rel="noopener">
-                <i class="fa-brands fa-x-twitter"></i> Share on X
-              </a>
-              <button type="button"
-                      class="team-action team-fav"
-                      [class.active]="isFavorite(selectedTeam)"
-                      [attr.aria-pressed]="isFavorite(selectedTeam)"
-                      (click)="toggleFavorite(selectedTeam, $event)">
-                <i class="fa-solid fa-heart"></i>
-                {{ isFavorite(selectedTeam) ? 'In favorites' : 'Add to favorites' }}
-              </button>
-            </div>
-          </div>
-
-        </div>
+        <app-club-comparison
+          *ngIf="isTeamComparisonOpen && comparisonItems.length === 2"
+          [items]="comparisonItems"
+          [catalog]="comparisonCatalog"
+          [favoriteKeys]="comparisonFavoriteKeys"
+          [initialEditSlot]="comparisonInitialEditSlot"
+          (closed)="closeTeamComparison()"
+          (removeItem)="removeTeamFromComparison($event)"
+          (swapItems)="swapComparisonItems()"
+          (replaceItem)="replaceComparisonItem($event)"
+          (toggleFavorite)="toggleComparisonFavorite($event)">
+        </app-club-comparison>
       </div>
     </div>
 

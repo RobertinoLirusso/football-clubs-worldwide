@@ -37,6 +37,7 @@
 }
 
 .club-carousel-compare-toggle,
+.club-carousel-compare-quick,
 .club-carousel-compare-open {
   display: inline-flex;
   min-height: 36px;
@@ -45,7 +46,7 @@
   gap: 6px;
   padding: 0 11px;
   border: 1px solid var(--c-card-border);
-  border-radius: 8px;
+  border-radius: 10px;
   background: #1f5fbf;
   color: #fff;
   font: inherit;
@@ -56,12 +57,24 @@
 }
 
 .club-carousel-compare-toggle:hover:not(:disabled),
+.club-carousel-compare-quick:hover:not(:disabled),
 .club-carousel-compare-open:hover:not(:disabled) {
   background: #174b99;
 }
 
 .club-carousel-compare-toggle.is-selected {
   background: #245c3d;
+}
+
+.club-carousel-compare-quick {
+  background: var(--c-card-bg);
+  color: var(--c-title-fg);
+}
+
+.club-carousel-compare-quick:hover:not(:disabled) {
+  background: #1f5fbf;
+  color: #fff;
+  border-color: #1f5fbf;
 }
 
 .club-carousel-compare-toggle:disabled,
@@ -76,6 +89,7 @@
 }
 
 .club-carousel-compare-toggle:focus-visible,
+.club-carousel-compare-quick:focus-visible,
 .club-carousel-compare-open:focus-visible {
   outline: 3px solid #62b6e8;
   outline-offset: 3px;
@@ -142,7 +156,7 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--c-card-border);
-  border-radius: 3px;
+  border-radius: 12px;
   background: var(--c-card-bg);
   color: var(--c-title-fg);
   text-align: left;
@@ -238,7 +252,10 @@
   align-self: center;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--c-card-border);
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.36) 0%, rgba(140, 152, 170, 0.08) 72%, rgba(0, 0, 0, 0.04) 100%);
   overflow: visible;
   perspective: 700px;
   transform-style: preserve-3d;
@@ -323,9 +340,24 @@
   white-space: nowrap;
 }
 
+.club-carousel-queued {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(36, 92, 61, 0.14);
+  color: #245c3d;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  flex: 0 0 auto;
+}
+
 @media screen and (max-width: 600px) {
   :host {
-    padding: 48px 12px 0;
+    padding: 44px 12px 0;
   }
 
   .club-carousel-heading {
@@ -345,6 +377,7 @@
   }
 
   .club-carousel-compare-toggle,
+  .club-carousel-compare-quick,
   .club-carousel-compare-open {
     min-height: 34px;
     padding: 0 8px;

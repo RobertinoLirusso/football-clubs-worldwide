@@ -2,6 +2,13 @@ import { Component, OnInit, HostListener, ViewChild, ElementRef } from '@angular
 import { COUNTRY_FLAG_MAP } from '../../utils/country-flags';
 import { SeoService } from '../../services/seo.service';
 import { ClubService } from '../../services/club.service';
+import { ComparisonService } from '../../services/comparison.service';
+import {
+  ComparableEntity,
+  comparisonEntityKey,
+  normalizeClubToComparable,
+  normalizeNationalTeamToComparable,
+} from '../../components/card/club-comparison.utils';
 
 @Component({
   selector: 'app-national-teams',
@@ -11,7 +18,13 @@ import { ClubService } from '../../services/club.service';
 export class NationalTeamsComponent implements OnInit {
 
   teams: any[] = [];
+  clubsCatalogRaw: any[] = [];
+  comparisonCatalog: ComparableEntity[] = [];
+  comparisonFavoriteKeys = new Set<string>();
+  clubFavorites = new Set<string>();
   selectedTeam: any = null;
+  isTeamComparisonOpen = false;
+  comparisonInitialEditSlot: 0 | 1 | null = null;
   showBackToTop: boolean = false;
   isFadingOut: boolean = false;
   selectedImage: any = null;
@@ -111,11 +124,26 @@ export class NationalTeamsComponent implements OnInit {
   suggestionsOpen = false;
   activeSuggestion = -1;
 
-  constructor(private clubService: ClubService, private seoService: SeoService) {}
+  private readonly highlightedClubs = new Set([
+    'Real Madrid', 'Inter Milan', 'Barcelona', 'Chelsea', 'Paris Saint-Germain',
+    'Liverpool', 'Tottenham Hotspur', 'Manchester City', 'Arsenal', 'AC Milan',
+    'Atlético Madrid', 'Borussia Dortmund', 'Bayern Munich', 'Manchester United', 'Juventus',
+  ]);
+
+  constructor(
+    private clubService: ClubService,
+    private seoService: SeoService,
+    private comparisonService: ComparisonService
+  ) {}
+
+  get comparisonItems(): ComparableEntity[] {
+    return this.comparisonService.items;
+  }
 
   ngOnInit(): void {
     this.loadFavorites();
     this.loadNationalTeams();
+    this.loadClubsCatalog();
     this.setupSeo();
   }
 
@@ -160,11 +188,40 @@ export class NationalTeamsComponent implements OnInit {
         this.teams = data.sort((a, b) => a.club_name.localeCompare(b.club_name));
         // Extraer continentes únicos
         this.extractContinents();
+        this.rebuildComparisonCatalog();
       },
       error: (err) => {
         console.error('Error loading national teams:', err);
       }
     });
+  }
+
+  private loadClubsCatalog(): void {
+    this.clubService.getClubs?.()?.subscribe({
+      next: (data) => {
+        this.clubsCatalogRaw = Array.isArray(data) ? data : [];
+        this.rebuildComparisonCatalog();
+      },
+      error: () => {
+        this.clubsCatalogRaw = [];
+      },
+    });
+  }
+
+  private rebuildComparisonCatalog(): void {
+    const nationEntities = this.teams.map(team =>
+      normalizeNationalTeamToComparable(team, {
+        championYears: this.championYears(team),
+        isDefunct: this.isDefunct(team),
+      })
+    );
+    const clubEntities = this.clubsCatalogRaw.map(club =>
+      normalizeClubToComparable(club, {
+        isLegend: this.highlightedClubs.has(club.club_name),
+        isDefunct: this.isDefunct(club),
+      })
+    );
+    this.comparisonCatalog = [...nationEntities, ...clubEntities];
   }
 
   extractContinents(): void {
@@ -400,6 +457,20 @@ export class NationalTeamsComponent implements OnInit {
     } catch {
       this.favorites = new Set<string>();
     }
+    try {
+      const rawClubs = localStorage.getItem('favoriteClubs');
+      this.clubFavorites = new Set<string>(rawClubs ? JSON.parse(rawClubs) : []);
+    } catch {
+      this.clubFavorites = new Set<string>();
+    }
+    this.syncComparisonFavoriteKeys();
+  }
+
+  private syncComparisonFavoriteKeys(): void {
+    const keys = new Set<string>();
+    this.favorites.forEach(name => keys.add(`national-team::${name}`));
+    this.clubFavorites.forEach(name => keys.add(`club::${name}`));
+    this.comparisonFavoriteKeys = keys;
   }
 
   private saveFavorites(): void {
@@ -414,11 +485,14 @@ export class NationalTeamsComponent implements OnInit {
     return this.favorites.has(team.club_name);
   }
 
-  toggleFavorite(team: any, event: Event): void {
-    event.stopPropagation();
-    if (this.favorites.has(team.club_name)) this.favorites.delete(team.club_name);
-    else this.favorites.add(team.club_name);
+  toggleFavorite(team: any, event?: Event): void {
+    event?.stopPropagation();
+    const next = new Set(this.favorites);
+    if (next.has(team.club_name)) next.delete(team.club_name);
+    else next.add(team.club_name);
+    this.favorites = next;
     this.saveFavorites();
+    this.syncComparisonFavoriteKeys();
     this.resetPaging();
   }
 
@@ -443,14 +517,135 @@ export class NationalTeamsComponent implements OnInit {
   // ============================================================
 
   openModal(index: number): void {
-    this.selectedTeam = this.allFilteredTeams[index];
+    this.selectedTeam = this.allFilteredTeams[index] ?? null;
     this.showCountryFlagInModal = false;
+    this.isTeamComparisonOpen = false;
+    this.comparisonInitialEditSlot = null;
   }
 
   closeModal(): void {
     this.selectedTeam = null;
     this.showCountryFlagInModal = false;
+    this.isTeamComparisonOpen = false;
+    this.comparisonInitialEditSlot = null;
     this.logoDownloadMsg = '';
+  }
+
+  get canNavigateTeamModal(): boolean {
+    return this.allFilteredTeams.length > 1;
+  }
+
+  get modalTeamPosition(): string {
+    const pool = this.allFilteredTeams;
+    if (!pool.length || !this.selectedTeam) return '0 / 0';
+    const idx = pool.findIndex(t => t.club_name === this.selectedTeam.club_name);
+    return `${Math.max(idx, 0) + 1} / ${pool.length}`;
+  }
+
+  navigateTeamModal(direction: -1 | 1): void {
+    const pool = this.allFilteredTeams;
+    if (!this.selectedTeam || pool.length <= 1) return;
+    const currentIdx = pool.findIndex(t => t.club_name === this.selectedTeam.club_name);
+    const startIdx = currentIdx >= 0 ? currentIdx : 0;
+    const nextIdx = (startIdx + direction + pool.length) % pool.length;
+    this.selectedTeam = pool[nextIdx];
+    this.showCountryFlagInModal = false;
+    this.logoDownloadMsg = '';
+  }
+
+  private toComparableTeam(team: any): ComparableEntity {
+    return normalizeNationalTeamToComparable(team, {
+      championYears: this.championYears(team),
+      isDefunct: this.isDefunct(team),
+    });
+  }
+
+  isTeamInComparison(team: any): boolean {
+    if (!team) return false;
+    return this.comparisonService.isSelected({ kind: 'national-team', club_name: team.club_name });
+  }
+
+  toggleTeamComparison(team: any): void {
+    if (!team) return;
+    this.comparisonService.toggle(this.toComparableTeam(team));
+    if (this.comparisonService.items.length < 2) {
+      this.isTeamComparisonOpen = false;
+      this.comparisonInitialEditSlot = null;
+    }
+  }
+
+  openTeamComparison(): void {
+    if (this.comparisonService.items.length !== 2) return;
+    if (!this.comparisonCatalog.length && (this.teams.length || this.clubsCatalogRaw.length)) {
+      this.rebuildComparisonCatalog();
+    }
+    this.comparisonInitialEditSlot = null;
+    this.isTeamComparisonOpen = true;
+  }
+
+  openQuickCompareTeam(team: any): void {
+    if (!team) return;
+    if (!this.comparisonCatalog.length && (this.teams.length || this.clubsCatalogRaw.length)) {
+      this.rebuildComparisonCatalog();
+    }
+    const entity = this.toComparableTeam(team);
+    if (!this.comparisonService.isSelected(entity)) {
+      if (this.comparisonService.items.length < 2) {
+        this.comparisonService.toggle(entity);
+      } else {
+        this.comparisonService.replaceAt(1, entity);
+      }
+    }
+
+    if (this.comparisonService.items.length < 2) {
+      const entityKey = comparisonEntityKey(entity);
+      const opponent =
+        this.comparisonCatalog.find(item => item.kind === 'club' && comparisonEntityKey(item) !== entityKey) ||
+        this.comparisonCatalog.find(item => comparisonEntityKey(item) !== entityKey);
+      if (opponent) {
+        this.comparisonService.addOrReplaceSecond(opponent);
+      }
+    }
+
+    if (this.comparisonService.items.length === 2) {
+      this.comparisonInitialEditSlot = 1;
+      this.isTeamComparisonOpen = true;
+    }
+  }
+
+  closeTeamComparison(): void {
+    this.isTeamComparisonOpen = false;
+    this.comparisonInitialEditSlot = null;
+  }
+
+  removeTeamFromComparison(item: ComparableEntity): void {
+    this.comparisonService.remove(item);
+    this.isTeamComparisonOpen = false;
+    this.comparisonInitialEditSlot = null;
+  }
+
+  swapComparisonItems(): void {
+    this.comparisonService.swap();
+  }
+
+  replaceComparisonItem(event: { index: 0 | 1; item: ComparableEntity }): void {
+    this.comparisonService.replaceAt(event.index, event.item);
+    this.comparisonInitialEditSlot = null;
+  }
+
+  toggleComparisonFavorite(item: ComparableEntity): void {
+    if (item.kind === 'club') {
+      const next = new Set(this.clubFavorites);
+      if (next.has(item.club_name)) next.delete(item.club_name);
+      else next.add(item.club_name);
+      this.clubFavorites = next;
+      try {
+        localStorage.setItem('favoriteClubs', JSON.stringify([...next]));
+      } catch {}
+      this.syncComparisonFavoriteKeys();
+      return;
+    }
+    this.toggleFavorite({ club_name: item.club_name });
   }
 
   openImageModal(team: any, event: Event): void {
@@ -467,6 +662,7 @@ export class NationalTeamsComponent implements OnInit {
   @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.selectedImage) { this.closeImageModal(); return; }
+    if (this.isTeamComparisonOpen) { this.closeTeamComparison(); return; }
     if (this.selectedTeam) this.closeModal();
   }
 
@@ -474,6 +670,17 @@ export class NationalTeamsComponent implements OnInit {
   onKeyDown(e: KeyboardEvent): void {
     const tag = (e.target as HTMLElement)?.tagName;
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
+    if (
+      this.selectedTeam &&
+      !this.isTeamComparisonOpen &&
+      !this.selectedImage &&
+      ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(e.key)
+    ) {
+      e.preventDefault();
+      const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+      this.navigateTeamModal(step);
+      return;
+    }
     if (this.viewMode !== 'pages' || this.selectedTeam || this.selectedImage) return;
 
     if (e.key === 'ArrowRight') this.goToPage(this.currentPage + 1);

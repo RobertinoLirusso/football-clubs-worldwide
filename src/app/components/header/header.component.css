@@ -208,6 +208,22 @@
   color: #fff;
 }
 
+.dropdown-section-label {
+  padding: 6px 10px 4px;
+  color: #8f96a3;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.dropdown-divider {
+  height: 1px;
+  margin: 6px 8px 4px;
+  background: rgba(191, 195, 202, 0.16);
+}
+
 .menu-toggle {
   display: none;
   width: 40px;
@@ -361,13 +377,17 @@
   }
 
   .nav-dropdown.open .dropdown-menu {
-    max-height: 640px;
+    max-height: 760px;
     padding: 3px 0 6px 10px;
   }
 
   .dropdown-menu .nav-link {
     min-height: 40px;
     font-size: 0.82rem;
+  }
+
+  .dropdown-section-label {
+    padding: 8px 12px 3px;
   }
 }
 

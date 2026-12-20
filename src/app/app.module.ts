@@ -24,6 +24,7 @@ import { GoalsForPipe } from './pipes/goals-for.pipe';
 import { ChampionsLeagueComponent } from './pages/champions-league/champions-league.component';
 import { EuropaLeagueComponent } from './pages/europa-league/europa-league.component';
 import { NgTemplateOutlet } from '@angular/common';
+import { ClubComparisonComponent } from './components/card/club-comparison.component';
 
 @NgModule({
   declarations: [
@@ -52,6 +53,7 @@ import { NgTemplateOutlet } from '@angular/common';
     FormsModule,
     NgxImageZoomModule,
     CardComponent,
+    ClubComparisonComponent,
     NgTemplateOutlet
   ],
   providers: [
