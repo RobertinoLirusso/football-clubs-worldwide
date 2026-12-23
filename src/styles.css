@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+html:has(.tw-modal),
+body:has(.tw-modal) {
+  overflow: hidden;
+}
+
 :root {
   --font-body: "Inter", system-ui, sans-serif;
   --font-display: "Montserrat", system-ui, sans-serif;

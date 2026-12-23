@@ -454,7 +454,7 @@
 
 <!-- Modal Club -->
 <div *ngIf="selectedClub" id="clubModal" class="tw-modal" style="display:block;" (click)="closeModal()">
-  <div class="tw-modal-content motion-safe:animate-scale-in club-modal"
+  <div class="tw-modal-content club-modal club-modal-enter"
        [class.is-legend]="isLegend(selectedClub)"
        [class.is-defunct]="isDefunct(selectedClub)"
        role="dialog"

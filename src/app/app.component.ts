@@ -53,6 +53,40 @@ export class AppComponent {
     this.shareToggle.nativeElement.focus();
   }
 
+  @HostListener('document:contextmenu', ['$event'])
+  preventImageContextMenu(event: MouseEvent): void {
+    if (this.isImageEventTarget(event)) {
+      event.preventDefault();
+    }
+  }
+
+  @HostListener('document:dragstart', ['$event'])
+  preventImageDrag(event: DragEvent): void {
+    if (this.isImageEventTarget(event)) {
+      event.preventDefault();
+    }
+  }
+
+  @HostListener('document:auxclick', ['$event'])
+  preventImageAuxClick(event: MouseEvent): void {
+    if (event.button === 1 && this.isImageEventTarget(event)) {
+      event.preventDefault();
+    }
+  }
+
+  @HostListener('document:mousedown', ['$event'])
+  preventImageMiddleClick(event: MouseEvent): void {
+    if (event.button === 1 && this.isImageEventTarget(event)) {
+      event.preventDefault();
+    }
+  }
+
+  private isImageEventTarget(event: Event): boolean {
+    return event
+      .composedPath()
+      .some(target => target instanceof HTMLImageElement);
+  }
+
   private get currentUrl(): string {
     return typeof window === 'undefined'
       ? 'https://football-clubs-worldwide.vercel.app'

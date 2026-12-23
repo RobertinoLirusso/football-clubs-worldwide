@@ -61,6 +61,8 @@ export class CardComponent implements OnInit, OnDestroy {
   isDownloadingLogo = false;
 logoDownloadMsg = '';
 private logoMsgTimer: any;
+private counterTimer: any;
+private backToTopTimer: any;
 
   isCountryModalOpen: boolean = false;
   featuredCities = [
@@ -244,6 +246,10 @@ set selectedCountries(v: string[]) { this._selectedCountries = v; this.resetPagi
 
   ngOnDestroy(): void {
     this.closeClubNavigationAudio();
+    clearInterval(this.counterTimer);
+    clearTimeout(this.slideTimer);
+    clearTimeout(this.backToTopTimer);
+    clearTimeout(this.logoMsgTimer);
   }
 
   @HostListener('window:scroll', [])
@@ -255,7 +261,8 @@ set selectedCountries(v: string[]) { this._selectedCountries = v; this.resetPagi
       this.showBackToTop = true;
     } else if (!shouldShow && this.showBackToTop) {
       this.isFadingOut = true;
-      setTimeout(() => {
+      clearTimeout(this.backToTopTimer);
+      this.backToTopTimer = setTimeout(() => {
         this.showBackToTop = false;
         this.isFadingOut = false;
       }, 400);
@@ -352,14 +359,16 @@ set selectedCountries(v: string[]) { this._selectedCountries = v; this.resetPagi
     let frame = 0;
     const total = this.clubs.length;
 
-    const counter = setInterval(() => {
+    clearInterval(this.counterTimer);
+    this.counterTimer = setInterval(() => {
       frame++;
       this.animatedClubsCount = Math.min(
         Math.round((frame / totalFrames) * total),
         total
       );
       if (frame >= totalFrames) {
-        clearInterval(counter);
+        clearInterval(this.counterTimer);
+        this.counterTimer = null;
       }
     }, 1000 / frameRate);
   }

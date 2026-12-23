@@ -124,8 +124,8 @@ export class ClubCarouselComponent {
 
     const x = (event.clientX - bounds.left) / bounds.width;
     const y = (event.clientY - bounds.top) / bounds.height;
-    crest.style.setProperty('--rx', `${(0.5 - y) * 18}deg`);
     crest.style.setProperty('--ry', `${(x - 0.5) * 18}deg`);
+    crest.style.setProperty('--rx', `${(0.5 - y) * 18}deg`);
     crest.style.setProperty('--mx', `${x * 100}%`);
     crest.style.setProperty('--my', `${y * 100}%`);
   }
